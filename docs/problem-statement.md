@@ -3,11 +3,13 @@
 ## Team
 | Name | Student ID | Starting role |
 |------|-----------|---------------|
-| _TBD_ | _TBD_ | Product/Spec owner |
-| _TBD_ | _TBD_ | Tech lead |
-| _TBD_ | _TBD_ | QA/Test lead |
-| _TBD_ | _TBD_ | Security & DevOps lead |
-| _TBD_ | _TBD_ | Reviewer (5th member) |
+| Trần Hữu Hà | DE201028 | _TBD_ |
+| Nguyễn Thị Ngọc Ánh | DE200473 | _TBD_ |
+| Dương Trong | DE200109 | _TBD_ |
+| Nguyễn Nhật Tân | DE200221 | _TBD_ |
+| Hồ Quốc Thắng | DE200049 | _TBD_ |
+
+> Roles to assign: Product/Spec owner, Tech lead, QA/Test lead, Security & DevOps lead, Reviewer.
 
 ## 1. Who is the user?
 Staff and guests of a small dine-in restaurant (about 20–40 tables): customers ordering at the table, waiters, kitchen staff, cashiers and the restaurant manager.
