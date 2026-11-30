@@ -1,0 +1,70 @@
+# ROMS – Restaurant Ordering Management System
+
+Ứng dụng web cho nhà hàng: khách quét QR tại bàn để gọi món, bếp / phục vụ / thu ngân / quản lý cùng vận hành đơn hàng. Đặc tả đầy đủ: [`docs/PRD.md`](docs/PRD.md). Quy tắc cho agent: [`CLAUDE.md`](CLAUDE.md).
+
+**Phạm vi hiện tại (M1 – Lab 02):** khung dự án + CRUD đầy đủ cho **MenuItem** (US-01). Các story còn lại sẽ làm ở các lab sau. Bản cài đặt cũ (Spring Boot + React JS) nằm trong [`legacy/`](legacy/), chỉ để tham khảo.
+
+## Công nghệ
+React + Vite + TypeScript (`client/`) · Node.js + Express + TypeScript (`server/`) · Prisma + SQLite · zod · npm workspaces.
+
+## Yêu cầu cài đặt
+- Node.js 20.12 trở lên (khuyến nghị 22, xem `.nvmrc`) và npm 10+
+- Git
+
+## Cài đặt và chạy
+Chạy các lệnh sau tại thư mục gốc của repo:
+
+```bash
+# 1. Tạo file môi trường (Windows PowerShell: Copy-Item .env.example .env)
+cp .env.example .env
+
+# 2. Cài thư viện cho cả client và server
+npm install
+
+# 3. Tạo cơ sở dữ liệu SQLite (lần đầu đặt tên migration là init)
+npm run db:migrate -- --name init
+
+# 4. Thêm dữ liệu mẫu (danh mục và vài món)
+npm run db:seed
+
+# 5. Chạy client và server cùng lúc
+npm run dev
+```
+
+Mở:
+- Giao diện: http://localhost:5173
+- API: http://localhost:3000/api/menu-items (kiểm tra nhanh: http://localhost:3000/api/health)
+
+## API MenuItem
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/menu-items` | Danh sách (mới nhất trước) |
+| GET | `/api/menu-items/:id` | Chi tiết, 404 nếu không có |
+| POST | `/api/menu-items` | Tạo mới, 201 |
+| PUT | `/api/menu-items/:id` | Cập nhật |
+| DELETE | `/api/menu-items/:id` | Xóa, 204 |
+
+Dữ liệu sai trả về HTTP 400 với `{ "error": "..." }`.
+
+```bash
+curl http://localhost:3000/api/menu-items
+curl -X POST http://localhost:3000/api/menu-items -H "Content-Type: application/json" -d '{"name":"Phở bò","price":60000}'
+curl -X POST http://localhost:3000/api/menu-items -H "Content-Type: application/json" -d '{"name":"","price":60000}'   # phải ra 400
+curl -i http://localhost:3000/api/menu-items/999999                                                                     # phải ra 404
+```
+
+## Các lệnh khác
+| Lệnh | Tác dụng |
+|---|---|
+| `npm run dev -w server` / `npm run dev -w client` | Chạy riêng server / client |
+| `npm run lint` | Kiểm tra mã bằng ESLint |
+| `npm run build` | Build server và client |
+| `cd server && npx prisma studio` | Xem dữ liệu trong DB |
+
+Chưa có lệnh test (sẽ thêm ở Session 4).
+
+## Xử lý sự cố
+- **Cổng đã bị chiếm (EADDRINUSE):** tắt tiến trình đang dùng cổng 3000/5173, hoặc đổi `PORT` trong `.env`. Windows: `netstat -ano | findstr :3000` rồi `taskkill /PID <pid> /F`.
+- **`Cannot find module @prisma/client`:** chạy `cd server && npx prisma generate`.
+- **Lỗi Prisma sau khi sửa schema:** `npm run db:migrate -- --name <tên-thay-đổi>`.
+- **Không bao giờ commit file `.env`** (đã nằm trong `.gitignore`); chỉ sửa `.env.example`.
