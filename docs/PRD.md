@@ -105,6 +105,5 @@ M1 implements only Category (seed) and MenuItem; other entities are added with t
 - No paid APIs.
 
 ## 9. Open questions
-- Who takes each team role (Product/Spec owner, Tech lead, QA/Test lead, Security & DevOps lead, Reviewer)?
 - Is polling every 5 s acceptable for kitchen and waiter screens until WebSocket is added?
 - Should a table QR open `/table/:number` directly, or carry a token (to prevent guests ordering for other tables)?
