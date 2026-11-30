@@ -1,16 +1,31 @@
-# Scratch directory
-scratch/
-
-# Environment files
+# Secrets and local environment
 .env
-.env.local
+.env.*
+!.env.example
 
-# IDE files
+# Dependencies and build output
+node_modules/
+dist/
+build/
+target/
+*.tsbuildinfo
+
+# Local databases
+*.db
+*.db-journal
+
+# IDE and OS files
 .idea/
+.vscode/
 *.iml
+.DS_Store
+Thumbs.db
 
 # Office temporary files
 ~$*.pptx
 ~$*.docx
 *_backup.pptx
 *_local_backup.pptx
+
+# Local scratch scripts
+scratch/
