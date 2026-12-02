@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { menuItemsRouter } from './routes/menu-items';
+import { orderItemsRouter } from './routes/order-items';
 import { tablesRouter } from './routes/tables';
 
 export const app = express();
@@ -11,5 +12,6 @@ app.get('/api/health', (_req, res) => {
 });
 app.use('/api/menu-items', menuItemsRouter);
 app.use('/api/tables', tablesRouter);
+app.use('/api/order-items', orderItemsRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
