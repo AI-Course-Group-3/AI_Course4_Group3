@@ -31,3 +31,25 @@ export const placeOrderSchema = z.object({
 });
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+
+export const orderItemStatusSchema = z.enum(ORDER_ITEM_STATUSES, {
+  errorMap: () => ({ message: `Status must be one of ${ORDER_ITEM_STATUSES.join(', ')}` }),
+});
+
+/** `?status=PENDING,COOKING` → ['PENDING', 'COOKING']; missing or empty → undefined (no filter). */
+export const orderItemStatusFilterSchema = z
+  .string()
+  .optional()
+  .transform((raw) => raw?.split(',').map((s) => s.trim()).filter(Boolean))
+  .pipe(z.array(orderItemStatusSchema).optional())
+  .transform((list) => (list && list.length > 0 ? list : undefined));
+
+export const changeOrderItemStatusSchema = z.object({
+  status: orderItemStatusSchema,
+});
+
+/** Moves the kitchen may make. READY → SERVED is added by the waiter story (US-04). */
+export const KITCHEN_TRANSITIONS: Partial<Record<OrderItemStatus, OrderItemStatus>> = {
+  PENDING: 'COOKING',
+  COOKING: 'READY',
+};

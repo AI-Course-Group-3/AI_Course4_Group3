@@ -53,6 +53,14 @@ Dữ liệu sai trả về HTTP 400 với `{ "error": "..." }`.
 | GET | `/api/tables/:number/orders` | Các đợt gọi món (batch) đang mở của bàn, cũ nhất trước |
 | POST | `/api/tables/:number/orders` | Gửi một đợt mới `{ "items": [{ "menuItemId": 1, "quantity": 2 }] }`, 201; 400 nếu rỗng, số lượng ngoài 1–50, món không tồn tại hoặc đã hết |
 
+## API bếp (US-03)
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/order-items?status=PENDING,COOKING` | Món của các đợt đang mở, đợt cũ nhất trước, kèm số bàn; bỏ `status` = mọi trạng thái; trạng thái sai → 400 |
+| PATCH | `/api/order-items/:id/status` | `{ "status": "COOKING" }` hoặc `{ "status": "READY" }`; chỉ cho PENDING → COOKING → READY, sai thứ tự → 400, không có → 404 |
+
+Màn hình bếp: http://localhost:5173/kitchen (tự làm mới mỗi 5 giây).
+
 Trang của khách: http://localhost:5173/table/5 (menu + giỏ) và http://localhost:5173/table/5/orders (theo dõi món). Dữ liệu mẫu có bàn 1–10.
 
 ```bash
