@@ -43,3 +43,13 @@ export const orderItemStatusFilterSchema = z
   .transform((raw) => raw?.split(',').map((s) => s.trim()).filter(Boolean))
   .pipe(z.array(orderItemStatusSchema).optional())
   .transform((list) => (list && list.length > 0 ? list : undefined));
+
+export const changeOrderItemStatusSchema = z.object({
+  status: orderItemStatusSchema,
+});
+
+/** Moves the kitchen may make. READY → SERVED is added by the waiter story (US-04). */
+export const KITCHEN_TRANSITIONS: Partial<Record<OrderItemStatus, OrderItemStatus>> = {
+  PENDING: 'COOKING',
+  COOKING: 'READY',
+};
