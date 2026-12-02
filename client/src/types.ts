@@ -44,3 +44,9 @@ export interface OrderLineInput {
   menuItemId: number;
   quantity: number;
 }
+
+export interface KitchenItem extends OrderItem {
+  orderId: number;
+  orderCreatedAt: string;
+  tableNumber: number;
+}

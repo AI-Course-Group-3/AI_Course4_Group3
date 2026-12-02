@@ -15,3 +15,6 @@ label.inline { display: flex; align-items: center; gap: 6px; }
 .success { color: #067647; margin: 8px 0; }
 .status { border-radius: 4px; padding: 0 6px; font-size: 0.8em; background: #eef2f6; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.kitchen-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.container.wide { max-width: 1080px; }

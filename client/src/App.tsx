@@ -1,8 +1,9 @@
+import KitchenPage from './pages/KitchenPage';
 import MenuItemsPage from './pages/MenuItemsPage';
 import OrderTrackingPage from './pages/OrderTrackingPage';
 import TableMenuPage from './pages/TableMenuPage';
 
-// Tiny path-based routing: only three screens so far, so no router library (see docs/notes/us-02.md).
+// Tiny path-based routing: only four screens so far, so no router library (see docs/notes/us-02.md).
 function matchTable(pathname: string) {
   const match = /^\/table\/(\d+)(\/orders)?\/?$/.exec(pathname);
   if (!match) return null;
@@ -10,7 +11,16 @@ function matchTable(pathname: string) {
 }
 
 export default function App() {
-  const table = matchTable(window.location.pathname);
+  const { pathname } = window.location;
+  const table = matchTable(pathname);
+
+  if (/^\/kitchen\/?$/.test(pathname)) {
+    return (
+      <main className="container wide">
+        <KitchenPage />
+      </main>
+    );
+  }
 
   if (table) {
     return (
