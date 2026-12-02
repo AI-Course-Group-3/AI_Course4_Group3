@@ -46,6 +46,15 @@ Mở:
 
 Dữ liệu sai trả về HTTP 400 với `{ "error": "..." }`.
 
+## API gọi món theo bàn (US-02)
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/tables/:number` | Thông tin bàn, 404 nếu không có |
+| GET | `/api/tables/:number/orders` | Các đợt gọi món (batch) đang mở của bàn, cũ nhất trước |
+| POST | `/api/tables/:number/orders` | Gửi một đợt mới `{ "items": [{ "menuItemId": 1, "quantity": 2 }] }`, 201; 400 nếu rỗng, số lượng ngoài 1–50, món không tồn tại hoặc đã hết |
+
+Trang của khách: http://localhost:5173/table/5 (menu + giỏ) và http://localhost:5173/table/5/orders (theo dõi món). Dữ liệu mẫu có bàn 1–10.
+
 ```bash
 curl http://localhost:3000/api/menu-items
 curl -X POST http://localhost:3000/api/menu-items -H "Content-Type: application/json" -d '{"name":"Phở bò","price":60000}'

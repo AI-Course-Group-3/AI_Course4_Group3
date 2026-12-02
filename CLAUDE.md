@@ -4,7 +4,7 @@
 ROMS (Restaurant Ordering Management System) – a web app where restaurant guests order from their table by QR code, and kitchen, waiter, cashier and manager run the order flow. Full spec: `docs/PRD.md` (stories US-01..US-05). The old Spring Boot + React JS version lives in `legacy/` for reference only: do not edit or build it.
 
 ## Tech stack
-- Frontend: React 18 + Vite + TypeScript (`client/`), plain `fetch`, no router yet
+- Frontend: React 18 + Vite + TypeScript (`client/`), plain `fetch`, no router library: `client/src/App.tsx` picks the page from `window.location.pathname`
 - Backend: Node.js 22 + Express 4 + TypeScript (`server/`)
 - Database: Prisma ORM + SQLite (`server/prisma/schema.prisma`, file `server/prisma/dev.db`); PostgreSQL in Session 9
 - Validation: zod (`server/src/schemas/`)
@@ -30,7 +30,8 @@ npm run lint                      # ESLint
 - `server/src/schemas/` – zod schemas
 - `server/src/middleware/`, `server/src/lib/` – error handler, Prisma client, env loading
 - `server/prisma/` – `schema.prisma`, `seed.ts`, `migrations/`
-- `client/src/pages/` – one file per page; `client/src/api/` – fetch helpers for `/api/*`
+- `client/src/pages/` – one file per page (`/` menu management, `/table/:n` guest menu, `/table/:n/orders` tracking); `client/src/api/` – fetch helpers for `/api/*`
+- `docs/notes/us-XX.md` – approved plan and progress notes for each story
 - `docs/` – PRD, problem statement; `docs/design/` – old diagrams; `docs/legacy/` – old docs
 - `legacy/` – old implementation, read-only reference
 

@@ -8,6 +8,10 @@ async function main() {
     await prisma.category.upsert({ where: { name }, update: {}, create: { name } });
   }
 
+  for (let number = 1; number <= 10; number++) {
+    await prisma.diningTable.upsert({ where: { number }, update: {}, create: { number } });
+  }
+
   if ((await prisma.menuItem.count()) > 0) return;
 
   const byName = Object.fromEntries((await prisma.category.findMany()).map((c) => [c.name, c.id]));
