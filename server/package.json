@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "db:migrate": "dotenv -e ../.env -- prisma migrate dev",
-    "db:seed": "dotenv -e ../.env -- prisma db seed"
+    "db:seed": "dotenv -e ../.env -- prisma db seed",
+    "db:e2e": "prisma migrate deploy && prisma db seed"
   },
   "prisma": { "seed": "tsx prisma/seed.ts" },
   "dependencies": {
@@ -19,9 +20,12 @@
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^22.9.0",
+    "@types/supertest": "^7.2.1",
     "dotenv-cli": "^7.4.2",
     "prisma": "^6.0.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vitest": "^3.2.7"
   }
 }

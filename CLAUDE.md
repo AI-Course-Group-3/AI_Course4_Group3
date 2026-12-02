@@ -9,7 +9,7 @@ ROMS (Restaurant Ordering Management System) – a web app where restaurant gues
 - Database: Prisma ORM + SQLite (`server/prisma/schema.prisma`, file `server/prisma/dev.db`); PostgreSQL in Session 9
 - Validation: zod (`server/src/schemas/`)
 - Monorepo: npm workspaces `client` and `server`
-- Tests: not set up yet (Session 4). Do not invent a test command.
+- Tests: Vitest (server: + Supertest, separate `server/prisma/test.db`; client: + Testing Library + jsdom), Playwright E2E in `e2e/` (own `server/prisma/e2e.db`)
 
 ## Commands (run from the repo root)
 ```bash
@@ -22,6 +22,11 @@ npm run dev -w server             # server only
 npm run dev -w client             # client only
 npm run build                     # tsc + vite build
 npm run lint                      # ESLint
+npm test                          # unit + API tests (Vitest, server + client)
+npx vitest run server/tests/menu-items.test.ts   # one test file
+npm run test:e2e                  # Playwright E2E; starts both dev servers itself (stop `npm run dev` first)
+npx playwright test --ui          # E2E with UI
+npx playwright install chromium   # first time only, downloads the E2E browser
 ```
 
 ## Project structure
@@ -30,6 +35,7 @@ npm run lint                      # ESLint
 - `server/src/schemas/` – zod schemas
 - `server/src/middleware/`, `server/src/lib/` – error handler, Prisma client, env loading
 - `server/prisma/` – `schema.prisma`, `seed.ts`, `migrations/`
+- `server/tests/` – API tests (Supertest) and `server/tests/unit/`; `client/src/**/*.test.tsx` – client unit tests; `e2e/` – Playwright specs; `.github/workflows/ci.yml` – CI
 - `client/src/pages/` – one file per page (`/` menu management, `/table/:n` guest menu, `/table/:n/orders` tracking, `/kitchen` kitchen screen); `client/src/api/` – fetch helpers for `/api/*`
 - `docs/notes/us-XX.md` – approved plan and progress notes for each story
 - `docs/` – PRD, problem statement; `docs/design/` – old diagrams; `docs/legacy/` – old docs
@@ -57,6 +63,12 @@ npm run lint                      # ESLint
 - Keep each file's existing line endings (the repo stores LF; Windows checkouts may show CRLF). A diff that rewrites every line of a file is a mistake: revert it and redo the edit. (Lab 03)
 - Do not refactor files the current story does not need; list the idea under suggestions instead. (Lab 03)
 - Empty query parameters mean "no filter", not "match nothing". (Lab 03)
+
+## Testing rules (Lab 04)
+- Never change or delete tests to make them pass without asking. If a test looks wrong, stop and explain.
+- Never hard-code values from test data in application code.
+- Tests use `server/prisma/test.db` (set in `server/vitest.config.ts`), never the dev database.
+- Name tests after the acceptance criterion they protect (e.g. "US-01 AC3: ...") and check the DB, not only the status code.
 
 ## Security rules (added in Session 7)
 - Not defined yet.
