@@ -10,3 +10,24 @@ export const tableNumberParamSchema = z.coerce
   .number({ invalid_type_error: 'Invalid table number' })
   .int('Invalid table number')
   .positive('Invalid table number');
+
+export const placeOrderSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        menuItemId: z
+          .number({ required_error: 'menuItemId is required', invalid_type_error: 'menuItemId must be a number' })
+          .int('menuItemId must be a whole number')
+          .positive('menuItemId must be a positive number'),
+        quantity: z
+          .number({ required_error: 'Quantity is required', invalid_type_error: 'Quantity must be a number' })
+          .int('Quantity must be a whole number')
+          .min(1, 'Quantity must be at least 1')
+          .max(50, 'Quantity must be at most 50'),
+      }),
+      { required_error: 'Items are required', invalid_type_error: 'Items must be a list' },
+    )
+    .min(1, 'Order must contain at least one item'),
+});
+
+export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
