@@ -52,6 +52,11 @@ npm run lint                      # ESLint
 - Never read, print, create or edit `.env`; add new variables to `.env.example`.
 - If something is unclear in the PRD, ask instead of guessing.
 - Update this file when commands or structure change.
+- Implement one plan step at a time; stop after each step and say how to verify it. Save the approved plan and progress in `docs/notes/us-XX.md`. (Lab 03)
+- Stage with `git add -A` (not `git commit -am`) so new files such as migrations are included; check `git status` after each commit. (Lab 03)
+- Keep each file's existing line endings (the repo stores LF; Windows checkouts may show CRLF). A diff that rewrites every line of a file is a mistake: revert it and redo the edit. (Lab 03)
+- Do not refactor files the current story does not need; list the idea under suggestions instead. (Lab 03)
+- Empty query parameters mean "no filter", not "match nothing". (Lab 03)
 
 ## Security rules (added in Session 7)
 - Not defined yet.
