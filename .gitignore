@@ -13,6 +13,12 @@ target/
 # Local databases
 *.db
 *.db-journal
+server/prisma/test.db*
+server/prisma/e2e.db*
+
+# Test output
+test-results/
+playwright-report/
 
 # IDE and OS files
 .idea/
