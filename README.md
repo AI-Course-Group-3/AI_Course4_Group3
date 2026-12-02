@@ -57,9 +57,11 @@ Dữ liệu sai trả về HTTP 400 với `{ "error": "..." }`.
 | Phương thức | Đường dẫn | Mô tả |
 |---|---|---|
 | GET | `/api/order-items?status=PENDING,COOKING` | Món của các đợt đang mở, đợt cũ nhất trước, kèm số bàn; bỏ `status` = mọi trạng thái; trạng thái sai → 400 |
-| PATCH | `/api/order-items/:id/status` | `{ "status": "COOKING" }` hoặc `{ "status": "READY" }`; chỉ cho PENDING → COOKING → READY, sai thứ tự → 400, không có → 404 |
+| PATCH | `/api/order-items/:id/status` | `{ "status": "COOKING" \| "READY" \| "SERVED" }`; chỉ cho PENDING → COOKING → READY → SERVED, sai thứ tự → 400, không có → 404 |
 
 Màn hình bếp: http://localhost:5173/kitchen (tự làm mới mỗi 5 giây).
+
+Màn hình phục vụ (US-04): http://localhost:5173/waiter, liệt kê món READY kèm số bàn, nút Served chuyển sang SERVED (tự làm mới mỗi 5 giây).
 
 Trang của khách: http://localhost:5173/table/5 (menu + giỏ) và http://localhost:5173/table/5/orders (theo dõi món). Dữ liệu mẫu có bàn 1–10.
 
