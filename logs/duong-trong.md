@@ -1,4 +1,4 @@
-# AI Engineering Log – Dương Trong (DE200109)
+# AI Engineering Log – Dương Trong (DE200231)
 
 ## 2026-12-02 – US-02 Order in batches + US-03 Kitchen queue (Lab 03)
 
