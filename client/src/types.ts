@@ -14,3 +14,33 @@ export interface MenuItemInput {
   price: number;
   isAvailable: boolean;
 }
+
+export type OrderItemStatus = 'PENDING' | 'COOKING' | 'READY' | 'SERVED';
+
+export interface DiningTable {
+  id: number;
+  number: number;
+  status: 'FREE' | 'OCCUPIED';
+}
+
+export interface OrderItem {
+  id: number;
+  menuItemId: number;
+  quantity: number;
+  unitPrice: number;
+  status: OrderItemStatus;
+  menuItem: { id: number; name: string };
+}
+
+export interface Order {
+  id: number;
+  tableId: number;
+  status: 'OPEN' | 'CLOSED';
+  createdAt: string;
+  items: OrderItem[];
+}
+
+export interface OrderLineInput {
+  menuItemId: number;
+  quantity: number;
+}

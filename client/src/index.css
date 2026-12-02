@@ -10,3 +10,8 @@ label.inline { display: flex; align-items: center; gap: 6px; }
 .error { color: #b42318; margin: 8px 0; }
 .muted { color: #6b7280; font-size: 0.9em; }
 .badge { background: #fde8e8; color: #b42318; border-radius: 4px; padding: 0 6px; margin-left: 8px; font-size: 0.8em; }
+.page-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.cart-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+.success { color: #067647; margin: 8px 0; }
+.status { border-radius: 4px; padding: 0 6px; font-size: 0.8em; background: #eef2f6; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
