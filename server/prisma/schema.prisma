@@ -14,13 +14,46 @@ model Category {
 }
 
 model MenuItem {
-  id          Int       @id @default(autoincrement())
+  id          Int         @id @default(autoincrement())
   name        String
   description String?
   price       Int // VND, integer
-  isAvailable Boolean   @default(true)
+  isAvailable Boolean     @default(true)
   categoryId  Int?
-  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  category    Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+// Status values are plain strings because SQLite has no enums.
+// Allowed values live in server/src/schemas/order.ts.
+
+model DiningTable {
+  id     Int     @id @default(autoincrement())
+  number Int     @unique
+  status String  @default("FREE") // FREE | OCCUPIED
+  orders Order[]
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  tableId   Int
+  table     DiningTable @relation(fields: [tableId], references: [id])
+  status    String      @default("OPEN") // OPEN | CLOSED (closed by the cashier in US-05)
+  createdAt DateTime    @default(now())
+  items     OrderItem[]
+}
+
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  orderId    Int
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId Int
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+  quantity   Int
+  unitPrice  Int // VND copied from MenuItem.price when the batch is sent
+  status     String   @default("PENDING") // PENDING | COOKING | READY | SERVED
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
