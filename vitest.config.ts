@@ -4,5 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     projects: ['server', 'client'],
+    // Server test files share one SQLite file; this option only works here, not per project.
+    fileParallelism: false,
   },
 });
