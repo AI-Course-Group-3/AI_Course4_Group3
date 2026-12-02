@@ -48,8 +48,9 @@ export const changeOrderItemStatusSchema = z.object({
   status: orderItemStatusSchema,
 });
 
-/** Moves the kitchen may make. READY → SERVED is added by the waiter story (US-04). */
-export const KITCHEN_TRANSITIONS: Partial<Record<OrderItemStatus, OrderItemStatus>> = {
+/** Allowed status moves: kitchen (US-03) PENDING → COOKING → READY, waiter (US-04) READY → SERVED. */
+export const ORDER_ITEM_TRANSITIONS: Partial<Record<OrderItemStatus, OrderItemStatus>> = {
   PENDING: 'COOKING',
   COOKING: 'READY',
+  READY: 'SERVED',
 };
