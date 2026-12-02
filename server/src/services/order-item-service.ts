@@ -1,8 +1,8 @@
 import { prisma } from '../lib/prisma';
 import { HttpError } from '../lib/http-error';
-import { KITCHEN_TRANSITIONS, type OrderItemStatus } from '../schemas/order';
+import { ORDER_ITEM_TRANSITIONS, type OrderItemStatus } from '../schemas/order';
 
-/** Items of open batches, oldest batch first. Used by the kitchen screen (and later the waiter screen). */
+/** Items of open batches, oldest batch first. Used by the kitchen and waiter screens. */
 export async function listOrderItems(statuses?: OrderItemStatus[]) {
   const items = await prisma.orderItem.findMany({
     where: { order: { status: 'OPEN' }, ...(statuses ? { status: { in: statuses } } : {}) },
@@ -25,7 +25,7 @@ export async function changeOrderItemStatus(id: number, to: OrderItemStatus) {
   if (!item) throw new HttpError(404, 'Order item not found');
 
   const from = item.status as OrderItemStatus;
-  if (KITCHEN_TRANSITIONS[from] !== to) {
+  if (ORDER_ITEM_TRANSITIONS[from] !== to) {
     throw new HttpError(400, `Cannot change status from ${from} to ${to}`);
   }
 

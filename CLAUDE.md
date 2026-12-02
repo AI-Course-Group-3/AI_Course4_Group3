@@ -36,7 +36,7 @@ npx playwright install chromium   # first time only, downloads the E2E browser
 - `server/src/middleware/`, `server/src/lib/` – error handler, Prisma client, env loading
 - `server/prisma/` – `schema.prisma`, `seed.ts`, `migrations/`
 - `server/tests/` – API tests (Supertest) and `server/tests/unit/`; `client/src/**/*.test.tsx` – client unit tests; `e2e/` – Playwright specs; `.github/workflows/ci.yml` – CI
-- `client/src/pages/` – one file per page (`/` menu management, `/table/:n` guest menu, `/table/:n/orders` tracking, `/kitchen` kitchen screen); `client/src/api/` – fetch helpers for `/api/*`
+- `client/src/pages/` – one file per page (`/` menu management, `/table/:n` guest menu, `/table/:n/orders` tracking, `/kitchen` kitchen screen, `/waiter` waiter screen); `client/src/api/` – fetch helpers for `/api/*`
 - `docs/notes/us-XX.md` – approved plan and progress notes for each story
 - `docs/` – PRD, problem statement; `docs/design/` – old diagrams; `docs/legacy/` – old docs
 - `legacy/` – old implementation, read-only reference
