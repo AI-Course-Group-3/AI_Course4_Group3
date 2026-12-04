@@ -15,7 +15,8 @@ Guest table menu `/table/:n` (US-02). It is the first screen of the main flow an
 - [x] B3. Design tokens `client/src/styles/tokens.css` (Tailwind `@theme`): primary, accent, neutral greys, feedback colours, `text-h1` / `text-h2` / `text-body` (+ `text-small`), spacing `xs…3xl` + `touch` (44 px). Tailwind's default palette and type scale are switched off, so only tokens can be used. Rule added to CLAUDE.md. The old screens' colours in `index.css` now use the same tokens.
 - [x] B4. E2E from Lab 04/05 (`e2e/order-flow.spec.ts`, `e2e/cashier.spec.ts`) still pass **without changing any locator**: the menu cards keep the `card` class and the visible texts ("Add", "Send order", "Order sent (1 item).", "Table 1").
 - [x] C. Responsive + accessibility check (below).
-- [ ] MVP checkpoint: live demo, feedback form, `mvp-feedback` issues, role rotation in README.md. *Human-only.*
+- [x] Role rotation recorded in README.md (Dương Trong = Tech lead; the other roles are a proposal the team must confirm).
+- [ ] MVP checkpoint: live demo, feedback form, `mvp-feedback` issues. *Human-only.*
 
 ## Part C – responsive + accessibility checklist (2026-12-04)
 Tools: Playwright (Chromium) at 375 × 740 and 1280 × 800, axe-core 4.10 (WCAG 2 A/AA + best practice), Lighthouse 12.6 accessibility (mobile + desktop), keyboard Tab walk, manual review of `client/src`.
@@ -67,5 +68,5 @@ Fallback if something breaks live: the E2E run (`npm run test:e2e`) drives the s
 
 ## After class – Product owner
 - For every point on the feedback forms, open an issue with the **MVP feedback** template (`.github/ISSUE_TEMPLATE/mvp-feedback.md`, label `mvp-feedback`). Create the label once in GitHub → Issues → Labels if it does not exist.
-- Rotate roles and record the new roles in `README.md`.
+- Confirm the proposed role rotation in `README.md` with the team.
 - Exit ticket: each member writes their own (one thing the app generator did better than the coding agent, one thing worse); this needs the team's own generator run.
