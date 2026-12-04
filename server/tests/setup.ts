@@ -5,6 +5,7 @@ import { prisma } from '../src/lib/prisma';
 beforeEach(async () => {
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
+  await prisma.bill.deleteMany();
   await prisma.diningTable.deleteMany();
   await prisma.menuItem.deleteMany();
   await prisma.category.deleteMany();
