@@ -63,6 +63,16 @@ Màn hình bếp: http://localhost:5173/kitchen (tự làm mới mỗi 5 giây).
 
 Màn hình phục vụ (US-04): http://localhost:5173/waiter, liệt kê món READY kèm số bàn, nút Served chuyển sang SERVED (tự làm mới mỗi 5 giây).
 
+## API thu ngân (US-05)
+| Phương thức | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/tables?status=OCCUPIED` | Danh sách bàn theo trạng thái (`FREE` / `OCCUPIED`); bỏ `status` = mọi bàn; sai → 400 |
+| POST | `/api/bills` | `{ "tableNumber": 5 }` mở hóa đơn của bàn (hoặc trả hóa đơn OPEN đang có, tính lại tổng); 404 bàn không có, 400 bàn chưa gọi gì |
+| GET | `/api/bills/:id` | Hóa đơn kèm các dòng món (`lines`), 404 nếu không có |
+| POST | `/api/bills/:id/payment` | `{ "paymentMethod": "CASH" \| "CARD" }` → PAID, các đợt gọi món CLOSED, bàn FREE; đã PAID → 400; khách gọi thêm sau khi hóa đơn được mở → 400, mở lại hóa đơn để xem tổng mới |
+
+Màn hình thu ngân (US-05): http://localhost:5173/cashier, chọn bàn đang có khách, xem hóa đơn và tổng, chọn Cash / Card, Confirm payment.
+
 Trang của khách: http://localhost:5173/table/5 (menu + giỏ) và http://localhost:5173/table/5/orders (theo dõi món). Dữ liệu mẫu có bàn 1–10.
 
 ```bash
@@ -80,7 +90,10 @@ curl -i http://localhost:3000/api/menu-items/999999                             
 | `npm run build` | Build server và client |
 | `cd server && npx prisma studio` | Xem dữ liệu trong DB |
 
-Chưa có lệnh test (sẽ thêm ở Session 4).
+Lệnh test: xem `CLAUDE.md` (`npm test`, `npm run test:e2e`).
+
+## Automation cho Claude Code (Lab 05)
+`/test-and-fix`, subagent `code-reviewer`, Playwright MCP: xem [`docs/automations.md`](docs/automations.md).
 
 ## Xử lý sự cố
 - **Cổng đã bị chiếm (EADDRINUSE):** tắt tiến trình đang dùng cổng 3000/5173, hoặc đổi `PORT` trong `.env`. Windows: `netstat -ano | findstr :3000` rồi `taskkill /PID <pid> /F`.
