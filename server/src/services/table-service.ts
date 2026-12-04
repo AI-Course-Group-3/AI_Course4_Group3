@@ -6,3 +6,7 @@ export async function getTableByNumber(number: number) {
   if (!table) throw new HttpError(404, `Table ${number} not found`);
   return table;
 }
+
+export function listTables(status?: string) {
+  return prisma.diningTable.findMany({ where: status ? { status } : {}, orderBy: { number: 'asc' } });
+}
