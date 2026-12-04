@@ -8,7 +8,8 @@ Guest table menu `/table/:n` (US-02). It is the first screen of the main flow an
 
 ## Plan and progress
 - [x] A. Two clearly different options for the key screen: `docs/design/lab06/` (agent-made HTML prototypes, screenshots in `docs/images/lab06/`). Recommendation: Option A.
-- [ ] A. Team: generate options in v0 / Bolt / Lovable with your own login (free tier), screenshot them, vote using the PRD user and main flow. *Human-only.*
+- [x] A. Decision: **Option A** chosen by Dương Trong on 2026-12-04.
+- [ ] A. Optional for the exit ticket: try the same prompt in v0 / Bolt / Lovable with your own login (free tier) and compare. *Human-only.*
 - [x] B1. Components in `client/src/components/` (not `generated/`, because they were not produced by an app generator): `CategoryNav`, `MenuItemCard`, `CartPanel`; `TableMenuPage` keeps the state and the real API calls (`GET /api/tables/:n`, `GET /api/menu-items`, `POST /api/tables/:n/orders`). No server change, no mock data in the app.
 - [x] B2. Tailwind v4 via `@tailwindcss/vite`, without preflight so the staff screens keep their look; the old shared classes sit in `@layer components` so utilities win.
 - [x] B3. Design tokens `client/src/styles/tokens.css` (Tailwind `@theme`): primary, accent, neutral greys, feedback colours, `text-h1` / `text-h2` / `text-body` (+ `text-small`), spacing `xs…3xl` + `touch` (44 px). Tailwind's default palette and type scale are switched off, so only tokens can be used. Rule added to CLAUDE.md. The old screens' colours in `index.css` now use the same tokens.
@@ -42,6 +43,14 @@ Also improved on the guest page: the cart and Send button stay visible at the bo
 - `index.html` says `lang="en"` while dish names are Vietnamese; decide the UI language (EN or VI) for M3.
 - The older screens still use px spacing in `index.css`; move them to the spacing tokens when those screens are restyled.
 - Order tracking page does not refresh by itself (US-04 AC2 says the guest sees "Served" within 5 s).
+
+## MVP checkpoint – before the demo (5 minutes before your slot)
+- [ ] `git pull` on `main` after PR 13 is merged, `npm install`, `npm run db:migrate -- --name init` only if the DB is new, `npm run db:seed`.
+- [ ] Stop any `npm run test:e2e`, then `npm run dev`; open http://localhost:5173/table/5 once to warm up Vite.
+- [ ] Browser zoom 100 %, DevTools device toolbar on iPhone SE for the guest tab, notifications off.
+- [ ] Tabs ready in this order: `/`, `/table/5`, `/kitchen`, `/waiter`, `/table/5/orders`, `/cashier`.
+- [ ] If table 5 is OCCUPIED from a rehearsal, pay its bill on `/cashier` first so the demo starts clean.
+- [ ] One person demos, one person writes down the feedback (who said it, what screen) for the issues.
 
 ## MVP checkpoint – demo script (3 minutes)
 Before: `npm run dev`, open two tabs, one at 375 px (DevTools → iPhone SE) for the guest.

@@ -23,3 +23,22 @@
 **What I learned:** `git diff --stat` after every step is the fastest way to catch an agent change that is much bigger than expected (here: line endings).
 
 **Rule added to CLAUDE.md:** "Keep each file's existing line endings … A diff that rewrites every line of a file is a mistake."
+
+## 2026-12-04 – Lab 06 Rapid UI + MVP (DRAFT written by the agent, Dương Trong to review and edit)
+
+**Plan from the agent:** key screen = guest table menu `/table/:n`; two design options as HTML prototypes; Tailwind v4 + design tokens in `client/src/styles/tokens.css`; split the page into `CategoryNav`, `MenuItemCard`, `CartPanel` on the real API without touching the server; keep the Lab 04/05 E2E green; accessibility audit at 375 px and fix the top 5.
+
+**What we changed in the plan:**
+- The agent asked before adding Tailwind (CLAUDE.md: no new dependencies without asking); I approved Tailwind v4.
+- No app generator account was used, so the two options were made by the agent and labelled as such; I picked Option A (list + sticky cart) over Option B (photo grid), because the PRD has no dish photos and guests use phones.
+- Components went to `client/src/components/`, not `components/generated/`, because they were not generator output.
+
+**What the agent got wrong:**
+- Adding Tailwind broke the layout of every page: Tailwind's own `container` utility overrode our `.container` class and caused horizontal scroll at 375 px. The agent's own audit (scrollWidth vs clientWidth) caught it; the class was renamed to `.page`.
+- The first horizontal-scroll check used `window.innerWidth` and reported a false alarm on every page; it had to be changed to `clientWidth` before the result could be trusted.
+
+**Prompt that worked well:** "Audit client/src for accessibility issues (labels, roles, contrast, keyboard). List them, then fix the top 5." – combined with measuring (axe-core, Lighthouse, a Tab walk) instead of only reading code.
+
+**What I learned:** a CSS framework is not neutral when added to an existing app: check every page, not only the new one. Keeping the visible texts and the `li.card` class meant the E2E tests passed without changing any locator.
+
+**Rule added to CLAUDE.md:** "Use only the tokens in styles/tokens.css for colours and spacing." and the 375 px / keyboard / label / contrast rule for new UI.

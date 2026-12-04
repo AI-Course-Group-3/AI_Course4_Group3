@@ -26,4 +26,4 @@ Use React + TypeScript + Tailwind. Components only, no backend, mock data in a s
 | Category switch | chips jump to sections, all dishes stay on one page | tabs hide other categories |
 
 **Agent recommendation:** Option A, judged on the PRD user (guest on a phone) and the main flow, not on looks. Idea borrowed from B: an "in cart" count on each dish.
-**Team vote:** _to be done by the team in class_ (the integrated UI follows Option A, so a different vote means another iteration).
+**Decision (2026-12-04):** Option A, chosen by Dương Trong after reviewing both options. The integrated UI in `client/src/components/` follows Option A.
