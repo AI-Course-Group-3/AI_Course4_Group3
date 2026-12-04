@@ -50,3 +50,24 @@ export interface KitchenItem extends OrderItem {
   orderCreatedAt: string;
   tableNumber: number;
 }
+
+export type PaymentMethod = 'CASH' | 'CARD';
+
+export interface BillLine {
+  orderItemId: number;
+  menuItemId: number;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface Bill {
+  id: number;
+  tableNumber: number;
+  status: 'OPEN' | 'PAID';
+  total: number;
+  paymentMethod: PaymentMethod | null;
+  paidAt: string | null;
+  lines: BillLine[];
+}

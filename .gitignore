@@ -19,6 +19,7 @@ server/prisma/e2e.db*
 # Test output
 test-results/
 playwright-report/
+.playwright-mcp/
 
 # IDE and OS files
 .idea/

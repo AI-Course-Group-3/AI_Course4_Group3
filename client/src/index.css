@@ -18,3 +18,5 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .kitchen-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .container.wide { max-width: 1080px; }
+.table-buttons { flex-wrap: wrap; margin-bottom: 16px; }
+fieldset { border: 1px solid #dde1e6; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }

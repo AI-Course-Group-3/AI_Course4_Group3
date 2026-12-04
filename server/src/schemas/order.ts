@@ -4,6 +4,7 @@ export const TABLE_STATUSES = ['FREE', 'OCCUPIED'] as const;
 export const ORDER_STATUSES = ['OPEN', 'CLOSED'] as const;
 export const ORDER_ITEM_STATUSES = ['PENDING', 'COOKING', 'READY', 'SERVED'] as const;
 
+export type TableStatus = (typeof TABLE_STATUSES)[number];
 export type OrderItemStatus = (typeof ORDER_ITEM_STATUSES)[number];
 
 export const tableNumberParamSchema = z.coerce
@@ -54,3 +55,16 @@ export const ORDER_ITEM_TRANSITIONS: Partial<Record<OrderItemStatus, OrderItemSt
   COOKING: 'READY',
   READY: 'SERVED',
 };
+
+/** `?status=OCCUPIED` → 'OCCUPIED'; missing or empty → undefined (no filter). */
+export const tableStatusFilterSchema = z
+  .string()
+  .optional()
+  .transform((raw) => (raw?.trim() ? raw.trim() : undefined))
+  .pipe(
+    z
+      .enum(TABLE_STATUSES, {
+        errorMap: () => ({ message: `Status must be one of ${TABLE_STATUSES.join(', ')}` }),
+      })
+      .optional(),
+  );

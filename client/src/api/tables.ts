@@ -1,6 +1,8 @@
 import type { DiningTable, Order, OrderLineInput } from '../types';
 import { request } from './menu-items';
 
+export const listOccupiedTables = () => request<DiningTable[]>('/api/tables?status=OCCUPIED');
+
 export const getTable = (tableNumber: number) =>
   request<DiningTable>(`/api/tables/${tableNumber}`);
 
