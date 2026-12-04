@@ -83,7 +83,7 @@ Or `/agents` → `code-reviewer`. It is also described as "use proactively after
 |------|------------------------|----------------------------------|--------------------|
 | Review US-05 branch (9 commits, ~20 files) | `<fill in>` | 86.1 s, 1 subagent run | 12 findings with file:line: 1 HIGH (missing `docs/notes/us-05.md`), 6 MED (total could change between "shown" and "paid", unpaid items closed, double OPEN bill race, README/CLAUDE.md not updated, tooling in same PR), 5 LOW. It also checked the red-before-green test history. |
 
-What we did with the findings (see `docs/notes/us-05.md`): the "total changed after the bill was shown" finding became a new failing test and a fix (`c596b3e`, `771ee04`); notes, README and CLAUDE.md were added; two findings became **open questions for the PO** instead of agent guesses; test renames were left for the team (CLAUDE.md: don't change tests without asking).
+What we did with the findings (see `docs/notes/us-05.md`): the "total changed after the bill was shown" finding became a new failing test and a fix (`c596b3e`, `771ee04`); notes, README and CLAUDE.md were added; two findings became **open questions for the PO** instead of agent guesses (since answered: both behaviours kept for v1, see the notes); test renames were left for the team (CLAUDE.md: don't change tests without asking).
 
 ### Safety
 - **Not allowed:** change any file, commit, push, checkout, install, migrate, read `.env`.
