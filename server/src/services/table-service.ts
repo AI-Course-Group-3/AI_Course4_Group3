@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { HttpError } from '../lib/http-error';
+import type { TableStatus } from '../schemas/order';
 
 export async function getTableByNumber(number: number) {
   const table = await prisma.diningTable.findUnique({ where: { number } });
@@ -7,6 +8,6 @@ export async function getTableByNumber(number: number) {
   return table;
 }
 
-export function listTables(status?: string) {
+export function listTables(status?: TableStatus) {
   return prisma.diningTable.findMany({ where: status ? { status } : {}, orderBy: { number: 'asc' } });
 }

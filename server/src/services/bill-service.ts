@@ -23,7 +23,7 @@ function toLines(items: Array<{ id: number; menuItemId: number; quantity: number
 const sum = (lines: Array<{ lineTotal: number }>) => lines.reduce((total, line) => total + line.lineTotal, 0);
 
 /** Items the bill covers: OPEN batches of the table while the bill is OPEN, its own batches once PAID. */
-async function billItems(db: Tx, bill: { id: number; tableId: number; status: string }) {
+async function billItems(db: Tx, bill: { id?: number; tableId: number; status: string }) {
   const where = bill.status === 'PAID' ? { billId: bill.id } : { tableId: bill.tableId, status: 'OPEN' };
   return db.orderItem.findMany({
     where: { order: where },
@@ -50,7 +50,7 @@ async function toDto(db: Tx, bill: Prisma.BillGetPayload<{ include: { table: tru
 export async function openBill(tableNumber: number) {
   const table = await getTableByNumber(tableNumber);
   return prisma.$transaction(async (tx) => {
-    const lines = toLines(await billItems(tx, { id: 0, tableId: table.id, status: 'OPEN' }));
+    const lines = toLines(await billItems(tx, { tableId: table.id, status: 'OPEN' }));
     const existing = await tx.bill.findFirst({ where: { tableId: table.id, status: 'OPEN' } });
     if (lines.length === 0 && !existing) {
       throw new HttpError(400, `Table ${tableNumber} has nothing to pay`);
@@ -71,18 +71,23 @@ export async function getBill(id: number) {
 /**
  * Records the payment once: bill → PAID, its batches → CLOSED and linked to it, table → FREE.
  * A second confirmation (or two cashiers at once) gets 400 and changes nothing.
+ * If the guest ordered more after the bill was shown, the stored total no longer matches the
+ * table's batches: refuse (400) so the cashier reopens the bill and confirms the new amount.
  */
 export async function payBill(id: number, paymentMethod: PaymentMethod) {
+  // Checked before the transaction too, so the common "already paid" case never opens one.
   const bill = await prisma.bill.findUnique({ where: { id } });
   if (!bill) throw new HttpError(404, 'Bill not found');
   if (bill.status === 'PAID') throw new HttpError(400, `Bill ${id} is already paid`);
 
   return prisma.$transaction(async (tx) => {
-    // Recompute so a batch sent after the bill was opened is not left unpaid.
     const lines = toLines(await billItems(tx, bill));
+    if (sum(lines) !== bill.total) {
+      throw new HttpError(400, `Table has new items since bill ${id} was shown, reopen the bill to see the new total`);
+    }
     const { count } = await tx.bill.updateMany({
-      where: { id, status: 'OPEN' },
-      data: { status: 'PAID', paymentMethod, paidAt: new Date(), total: sum(lines) },
+      where: { id, status: 'OPEN', total: bill.total },
+      data: { status: 'PAID', paymentMethod, paidAt: new Date() },
     });
     if (count === 0) throw new HttpError(400, `Bill ${id} is already paid`);
 

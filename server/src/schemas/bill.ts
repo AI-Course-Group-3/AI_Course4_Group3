@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { TABLE_STATUSES } from './order';
 
 export const BILL_STATUSES = ['OPEN', 'PAID'] as const;
 export const PAYMENT_METHODS = ['CASH', 'CARD'] as const;
@@ -18,16 +17,3 @@ export const payBillSchema = z.object({
 });
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
-
-/** `?status=OCCUPIED` → 'OCCUPIED'; missing or empty → undefined (no filter). */
-export const tableStatusFilterSchema = z
-  .string()
-  .optional()
-  .transform((raw) => (raw?.trim() ? raw.trim() : undefined))
-  .pipe(
-    z
-      .enum(TABLE_STATUSES, {
-        errorMap: () => ({ message: `Status must be one of ${TABLE_STATUSES.join(', ')}` }),
-      })
-      .optional(),
-  );

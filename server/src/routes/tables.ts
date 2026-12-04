@@ -1,7 +1,6 @@
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import { HttpError } from '../lib/http-error';
-import { tableStatusFilterSchema } from '../schemas/bill';
-import { placeOrderSchema, tableNumberParamSchema } from '../schemas/order';
+import { placeOrderSchema, tableNumberParamSchema, tableStatusFilterSchema } from '../schemas/order';
 import * as orderService from '../services/order-service';
 import * as tableService from '../services/table-service';
 

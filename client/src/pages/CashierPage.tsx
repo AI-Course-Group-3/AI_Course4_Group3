@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { listOccupiedTables, openBill, payBill } from '../api/bills';
+import { openBill, payBill } from '../api/bills';
+import { listOccupiedTables } from '../api/tables';
 import type { Bill, DiningTable, PaymentMethod } from '../types';
 
 const formatPrice = (price: number) => `${price.toLocaleString('vi-VN')} ₫`;
