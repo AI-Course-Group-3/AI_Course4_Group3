@@ -5,6 +5,7 @@ ROMS (Restaurant Ordering Management System) – a web app where restaurant gues
 
 ## Tech stack
 - Frontend: React 18 + Vite + TypeScript (`client/`), plain `fetch`, no router library: `client/src/App.tsx` picks the page from `window.location.pathname`
+- Styling: Tailwind CSS v4 (`@tailwindcss/vite`, no preflight) with our own theme in `client/src/styles/tokens.css`; older screens still use the shared classes in `client/src/index.css`
 - Backend: Node.js 22 + Express 4 + TypeScript (`server/`)
 - Database: Prisma ORM + SQLite (`server/prisma/schema.prisma`, file `server/prisma/dev.db`); PostgreSQL in Session 9
 - Validation: zod (`server/src/schemas/`)
@@ -37,10 +38,11 @@ npx playwright install chromium   # first time only, downloads the E2E browser
 - `server/src/middleware/`, `server/src/lib/` – error handler, Prisma client, env loading
 - `server/prisma/` – `schema.prisma`, `seed.ts`, `migrations/`
 - `server/tests/` – API tests (Supertest) and `server/tests/unit/`; `client/src/**/*.test.tsx` – client unit tests; `e2e/` – Playwright specs; `.github/workflows/ci.yml` – CI
+- `client/src/components/` – reusable UI pieces (e.g. `MenuItemCard`, `CartPanel`); `client/src/styles/tokens.css` – design tokens; `client/src/lib/` – small helpers such as `formatPrice`
 - `client/src/pages/` – one file per page (`/` menu management, `/table/:n` guest menu, `/table/:n/orders` tracking, `/kitchen` kitchen screen, `/waiter` waiter screen, `/cashier` cashier screen); `client/src/api/` – fetch helpers for `/api/*`
 - `docs/notes/us-XX.md` – approved plan and progress notes for each story
 - `.claude/commands/` (slash commands, e.g. `/test-and-fix`), `.claude/agents/` (subagents, e.g. `code-reviewer`), `.claude/settings.json` (shared allow/deny permissions), `.mcp.json` (Playwright MCP) – see `docs/automations.md`
-- `docs/` – PRD, problem statement; `docs/design/` – old diagrams; `docs/legacy/` – old docs
+- `docs/` – PRD, problem statement; `docs/design/` – old diagrams, `docs/design/lab06/` Lab 06 design options; `docs/legacy/` – old docs
 - `legacy/` – old implementation, read-only reference
 
 ## Conventions
@@ -50,6 +52,8 @@ npx playwright install chromium   # first time only, downloads the E2E browser
 - Errors are `{ "error": "<message>" }` with the right status: 400 invalid input, 404 not found, 500 unexpected.
 - Prices are integer VND, never floats.
 - Files in kebab-case; React components in PascalCase.
+- Use only the tokens in styles/tokens.css for colours and spacing (also type sizes): Tailwind classes such as `bg-primary`, `text-neutral-500`, `p-lg`, `gap-sm`, `text-h1`, or `var(--color-…)` / `var(--spacing-…)` in CSS. No hex colours or px spacing in components; add a token first if one is missing. (Lab 06)
+- Every new UI must work at 375 px with no horizontal scroll, be usable with the keyboard (visible focus), give each control a label/unique accessible name, and keep text contrast ≥ 4.5:1. (Lab 06)
 - The client calls `/api/...` only (Vite proxies to port 3000); never hard-code `http://localhost:3000`.
 
 ## Workflow rules for the agent

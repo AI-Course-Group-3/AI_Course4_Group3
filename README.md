@@ -4,6 +4,18 @@
 
 **Phạm vi hiện tại (M1 – Lab 02):** khung dự án + CRUD đầy đủ cho **MenuItem** (US-01). Các story còn lại sẽ làm ở các lab sau. Bản cài đặt cũ (Spring Boot + React JS) nằm trong [`legacy/`](legacy/), chỉ để tham khảo.
 
+## Nhóm 3 và vai trò
+
+Vai trò sau Lab 06 (luân phiên theo đề Lab 06). Dương Trong nhận vai trò Tech lead; các vai trò còn lại là **đề xuất luân phiên, cả nhóm cần xác nhận**. Vai trò ban đầu nằm trong `docs/problem-statement.md`.
+
+| Thành viên | MSSV | Vai trò đến Lab 05 | Vai trò từ Lab 06 |
+|---|---|---|---|
+| Dương Trong | DE200231 | QA/Test lead | Tech lead |
+| Nguyễn Nhật Tân | DE200221 | Tech lead | Product/Spec owner |
+| Hồ Quốc Thắng | DE200049 | Product/Spec owner | Security & DevOps lead |
+| Nguyễn Thị Ngọc Ánh | DE200473 | Security & DevOps lead | Reviewer |
+| Trần Hữu Hà | DE201028 | Reviewer | QA/Test lead |
+
 ## Công nghệ
 React + Vite + TypeScript (`client/`) · Node.js + Express + TypeScript (`server/`) · Prisma + SQLite · zod · npm workspaces.
 
