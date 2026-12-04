@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option A – list + category chips + bottom cart bar</title>
+<style>
+:root{--p:#c2410c;--a:#0f766e;--bg:#f6f7f9;--b:#dde1e6;--t:#1b1f24;--m:#5b6472}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.wrap{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px}
+@media(min-width:1024px){.wrap{grid-template-columns:1fr 20rem;align-items:start}}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:0;font-size:1.5rem}.sub{margin:0;color:var(--m);font-size:.875rem}a{color:var(--a);font-weight:600}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;display:flex;gap:8px;overflow-x:auto}
+nav a{flex:none;border:1px solid var(--b);background:#fff;border-radius:99px;padding:10px 16px;color:#374151;text-decoration:none;font-size:.875rem}
+h2{font-size:1.125rem;margin:24px 0 8px}ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li.card{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:1px solid var(--b);border-radius:8px;padding:16px}
+li h3{margin:0;font-size:1rem}li p{margin:4px 0 0;color:var(--m);font-size:.875rem}.price{color:var(--p)!important;font-weight:600;font-size:1rem!important}
+button{min-height:44px;min-width:44px;border:0;border-radius:8px;background:var(--p);color:#fff;font-weight:600;font-size:1rem;padding:0 16px}
+button:disabled{background:var(--b);color:#374151}.pill{background:#e6f4f2;color:var(--a);border-radius:99px;padding:0 8px;font-size:.875rem;font-weight:600}
+aside{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--b);margin:0 -16px;padding:16px}
+@media(min-width:1024px){aside{top:16px;bottom:auto;margin:0;border:1px solid var(--b);border-radius:8px}}
+aside .row{display:flex;justify-content:space-between;align-items:center}aside button.send{width:100%;margin-top:12px}
+</style></head><body><div class="wrap" id="app"></div>
+<script src="mock-data.js"></script>
+<script>
+const M=window.MOCK;const total=M.cart.reduce((s,l)=>s+l.price*l.quantity,0);
+document.getElementById('app').innerHTML=`<section>
+<header><div><p class="sub">ROMS · gọi món tại bàn</p><h1>Bàn ${M.table}</h1></div><a href="#">Món đã gọi</a></header>
+<nav aria-label="Danh mục">${M.categories.map(c=>`<a href="#">${c.name} (${c.items.length})</a>`).join('')}</nav>
+${M.categories.map(c=>`<h2>${c.name}</h2><ul>${c.items.map(i=>`<li class="card"><div><h3>${i.name}</h3>${i.description?`<p>${i.description}</p>`:''}<p class="price">${fmt(i.price)}</p></div>
+<div style="display:grid;justify-items:end;gap:4px">${M.cart.find(l=>l.name===i.name)?`<span class="pill">${M.cart.find(l=>l.name===i.name).quantity} trong giỏ</span>`:''}<button ${i.soldOut?'disabled':''}>${i.soldOut?'Hết món':'Thêm'}</button></div></li>`).join('')}</ul>`).join('')}
+</section>
+<aside><div class="row"><strong>Giỏ hàng · 4 món · ${fmt(total)}</strong><a href="#">Xem giỏ</a></div><button class="send">Gửi order</button></aside>`;
+</script></body></html>
