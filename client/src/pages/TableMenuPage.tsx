@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listMenuItems } from '../api/menu-items';
 import { getTable, placeOrder } from '../api/tables';
+import CartPanel from '../components/CartPanel';
+import CategoryNav from '../components/CategoryNav';
+import MenuItemCard from '../components/MenuItemCard';
 import type { MenuItem } from '../types';
 
-const formatPrice = (price: number) => `${price.toLocaleString('vi-VN')} ₫`;
 const MAX_QUANTITY = 50;
 const NO_CATEGORY = 'Khác';
 
@@ -84,7 +86,7 @@ export default function TableMenuPage({ tableNumber }: { tableNumber: number }) 
     }
   }
 
-  if (loading) return <p>Loading…</p>;
+  if (loading) return <p role="status">Loading…</p>;
   if (tableError) {
     return (
       <p role="alert" className="error">
@@ -93,82 +95,60 @@ export default function TableMenuPage({ tableNumber }: { tableNumber: number }) 
     );
   }
 
+  const groups = groupByCategory(available);
+  const categories = groups.map(([name, items], index) => ({ id: `category-${index + 1}`, name, count: items.length }));
+
   return (
-    <section>
-      <header className="page-header">
-        <h1>Table {tableNumber}</h1>
-        <a href={`/table/${tableNumber}/orders`}>Your orders</a>
-      </header>
+    <div className="flex flex-col gap-lg lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <section aria-labelledby="table-heading" className="min-w-0">
+        <header className="flex flex-wrap items-baseline justify-between gap-sm">
+          <div>
+            <p className="m-0 text-small text-neutral-500">ROMS · order from your table</p>
+            <h1 id="table-heading" className="m-0 text-h1">
+              Table {tableNumber}
+            </h1>
+          </div>
+          <a
+            href={`/table/${tableNumber}/orders`}
+            className="inline-flex min-h-touch items-center font-semibold text-accent focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Your orders
+          </a>
+        </header>
 
-      {available.length === 0 && <p>No dishes are available right now.</p>}
-      {groupByCategory(available).map(([category, items]) => (
-        <div key={category}>
-          <h2>{category}</h2>
-          <ul className="list">
-            {items.map((item) => (
-              <li key={item.id} className="card">
-                <div>
-                  <strong>{item.name}</strong> – {formatPrice(item.price)}
-                  {item.description && <div className="muted">{item.description}</div>}
-                </div>
-                <button
-                  type="button"
-                  disabled={!item.isAvailable || (cart.get(item.id) ?? 0) >= MAX_QUANTITY}
-                  onClick={() => changeQuantity(item.id, 1)}
-                >
-                  Add
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+        <CategoryNav categories={categories} />
 
-      <div className="card cart">
-        <h2>Cart</h2>
-        {cartLines.length === 0 ? (
-          <p className="muted">Your cart is empty.</p>
-        ) : (
-          <ul className="list">
-            {cartLines.map(({ id, quantity, item }) => (
-              <li key={id} className="cart-line">
-                <span>
-                  {item?.name ?? `Item #${id}`} × {quantity}
-                  {!item?.isAvailable && <span className="badge">Sold out</span>}
-                </span>
-                <span className="actions">
-                  <button type="button" aria-label="Remove one" onClick={() => changeQuantity(id, -1)}>
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Add one"
-                    disabled={!item?.isAvailable || quantity >= MAX_QUANTITY}
-                    onClick={() => changeQuantity(id, 1)}
-                  >
-                    +
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {cartLines.length > 0 && <p>Total: {formatPrice(total)}</p>}
-        {hasSoldOutLine && <p className="error">Remove sold-out dishes before sending.</p>}
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
-        )}
-        {message && <p className="success">{message}</p>}
-        <button
-          type="button"
-          disabled={cart.size === 0 || hasSoldOutLine || sending}
-          onClick={handleSend}
-        >
-          {sending ? 'Sending…' : 'Send order'}
-        </button>
-      </div>
-    </section>
+        {available.length === 0 && <p className="text-neutral-700">No dishes are available right now.</p>}
+        {groups.map(([category, items], index) => (
+          <section key={category} aria-labelledby={categories[index].id}>
+            <h2 id={categories[index].id} className="m-0 mt-xl mb-sm scroll-mt-3xl text-h2 text-neutral-900">
+              {category}
+            </h2>
+            <ul className="m-0 flex list-none flex-col gap-sm p-0">
+              {items.map((item) => (
+                <MenuItemCard
+                  key={item.id}
+                  item={item}
+                  quantityInCart={cart.get(item.id) ?? 0}
+                  canAdd={item.isAvailable && (cart.get(item.id) ?? 0) < MAX_QUANTITY}
+                  onAdd={() => changeQuantity(item.id, 1)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+
+      <CartPanel
+        lines={cartLines}
+        total={total}
+        maxQuantity={MAX_QUANTITY}
+        sending={sending}
+        error={error}
+        message={message}
+        onChangeQuantity={changeQuantity}
+        onSend={handleSend}
+      />
+    </div>
   );
 }
