@@ -146,6 +146,24 @@ describe('US-05 Cashier closes a table', () => {
     expect(await prisma.bill.count()).toBe(1);
   });
 
+  it('US-05 AC2: if the guest orders more after the bill was shown, payment is refused (400) until the bill is reopened', async () => {
+    const { tea } = await tableWithThreeItems(5);
+    const shown = await openBill(5); // cashier sees 120000
+    await sendBatch(5, [[tea.id, 1]]); // guest adds 30000 before the cashier confirms
+
+    const refused = await pay(shown.body.id, 'CASH');
+
+    expect(refused.status).toBe(400);
+    expect(refused.body.error).toMatch(/reopen/i);
+    expect((await prisma.bill.findUniqueOrThrow({ where: { id: shown.body.id } })).status).toBe('OPEN');
+    expect((await prisma.diningTable.findUniqueOrThrow({ where: { number: 5 } })).status).toBe('OCCUPIED');
+
+    const reopened = await openBill(5);
+    expect(reopened.body).toMatchObject({ id: shown.body.id, total: 150000 });
+    const paid = await pay(shown.body.id, 'CASH');
+    expect(paid.body).toMatchObject({ status: 'PAID', total: 150000 });
+  });
+
   it('an unknown payment method returns 400 and the bill stays OPEN', async () => {
     await tableWithThreeItems(5);
     const opened = await openBill(5);
