@@ -1,22 +1,41 @@
-body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; color: #1b1f24; }
-.container { max-width: 720px; margin: 0 auto; padding: 16px; }
-.card { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
-form.card label { display: block; margin-bottom: 8px; }
-form.card input:not([type='checkbox']) { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; margin-top: 4px; }
-label.inline { display: flex; align-items: center; gap: 6px; }
-.list { list-style: none; padding: 0; margin: 0; }
-.list .card { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.actions { display: flex; gap: 8px; }
-.error { color: #b42318; margin: 8px 0; }
-.muted { color: #6b7280; font-size: 0.9em; }
-.badge { background: #fde8e8; color: #b42318; border-radius: 4px; padding: 0 6px; margin-left: 8px; font-size: 0.8em; }
-.page-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.cart-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
-.success { color: #067647; margin: 8px 0; }
-.status { border-radius: 4px; padding: 0 6px; font-size: 0.8em; background: #eef2f6; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.kitchen-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.container.wide { max-width: 1080px; }
-.table-buttons { flex-wrap: wrap; margin-bottom: 16px; }
-fieldset { border: 1px solid #dde1e6; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+/*
+ * Tailwind v4 without its preflight reset, so the staff screens keep their current look.
+ * Colours, type sizes and spacing come only from ./styles/tokens.css (see CLAUDE.md).
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import './styles/tokens.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Shared classes of the older screens. In a layer, so Tailwind utilities win where both apply. */
+@layer components {
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--color-neutral-50); color: var(--color-neutral-900); }
+  /* Not `.container`: Tailwind has a utility of that name that would override this. */
+  .page { box-sizing: border-box; max-width: 720px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--color-white); border: 1px solid var(--color-neutral-200); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+  form.card label { display: block; margin-bottom: 8px; }
+  form.card input:not([type='checkbox']) { display: block; width: 100%; box-sizing: border-box; padding: 6px 8px; margin-top: 4px; }
+  label.inline { display: flex; align-items: center; gap: 6px; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .list .card { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .actions { display: flex; gap: 8px; }
+  .error { color: var(--color-danger); margin: 8px 0; }
+  .muted { color: var(--color-neutral-500); font-size: 0.9em; }
+  .badge { background: var(--color-danger-soft); color: var(--color-danger); border-radius: 4px; padding: 0 6px; margin-left: 8px; font-size: 0.8em; }
+  .page-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .cart-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+  .success { color: var(--color-success); margin: 8px 0; }
+  .status { border-radius: 4px; padding: 0 6px; font-size: 0.8em; background: var(--color-neutral-100); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .kitchen-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .page.wide { max-width: 1080px; }
+  .table-buttons { flex-wrap: wrap; margin-bottom: 16px; }
+  fieldset { border: 1px solid var(--color-neutral-200); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+  /* Visible keyboard focus everywhere (Lab 06 accessibility audit). */
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

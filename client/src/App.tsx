@@ -18,7 +18,7 @@ export default function App() {
 
   if (/^\/kitchen\/?$/.test(pathname)) {
     return (
-      <main className="container wide">
+      <main className="page wide">
         <KitchenPage />
       </main>
     );
@@ -26,7 +26,7 @@ export default function App() {
 
   if (/^\/cashier\/?$/.test(pathname)) {
     return (
-      <main className="container">
+      <main className="page">
         <CashierPage />
       </main>
     );
@@ -34,7 +34,7 @@ export default function App() {
 
   if (/^\/waiter\/?$/.test(pathname)) {
     return (
-      <main className="container">
+      <main className="page">
         <WaiterPage />
       </main>
     );
@@ -42,7 +42,8 @@ export default function App() {
 
   if (table) {
     return (
-      <main className="container">
+      // The guest menu has a side cart on wide screens, so it gets the wide page.
+      <main className={table.tracking ? 'page' : 'page wide'}>
         {table.tracking ? (
           <OrderTrackingPage tableNumber={table.tableNumber} />
         ) : (
@@ -53,7 +54,7 @@ export default function App() {
   }
 
   return (
-    <main className="container">
+    <main className="page">
       <h1>ROMS – Menu</h1>
       <MenuItemsPage />
     </main>
