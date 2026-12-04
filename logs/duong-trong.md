@@ -30,7 +30,7 @@
 
 **What we changed in the plan:**
 - The agent asked before adding Tailwind (CLAUDE.md: no new dependencies without asking); I approved Tailwind v4.
-- No app generator account was used, so the two options were made by the agent and labelled as such; I picked Option A (list + sticky cart) over Option B (photo grid), because the PRD has no dish photos and guests use phones.
+- No app generator account was used, so the two options were made by the agent and labelled as such; I picked Option A (list + sticky cart) over Option B (photo grid). The agent's reasons: the PRD has no dish photos and guests use phones. _(Add your own reason here.)_
 - Components went to `client/src/components/`, not `components/generated/`, because they were not generator output.
 
 **What the agent got wrong:**
