@@ -89,7 +89,7 @@ describe('US-04 Waiter serves items', () => {
     const res = await setStatus(id, 'SERVED');
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toMatch(new RegExp(`${from} to SERVED`));
+    expect(res.body.error).toContain(`${from} to SERVED`);
     expect(await statusInDb(id)).toBe(from);
   });
 
