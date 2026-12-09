@@ -1,5 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { HttpError } from '../lib/http-error';
+import { MAX_BILL_TOTAL } from '../schemas/bill';
 import type { PlaceOrderInput } from '../schemas/order';
 import { getTableByNumber } from './table-service';
 
@@ -42,7 +43,19 @@ export async function placeOrder(tableNumber: number, input: PlaceOrderInput) {
     if (!menuItem.isAvailable) throw new HttpError(400, `"${menuItem.name}" is sold out`);
   }
 
+  const batchTotal = ids.reduce((total, id) => total + quantities.get(id)! * byId.get(id)!.price, 0);
+
   return prisma.$transaction(async (tx) => {
+    // Lab 07 F3: the table's bill must still fit Bill.total, otherwise the cashier can never close it.
+    const openItems = await tx.orderItem.findMany({
+      where: { order: { tableId: table.id, status: 'OPEN' } },
+      select: { quantity: true, unitPrice: true },
+    });
+    const openTotal = openItems.reduce((total, item) => total + item.quantity * item.unitPrice, 0);
+    if (openTotal + batchTotal > MAX_BILL_TOTAL) {
+      throw new HttpError(400, `Table ${tableNumber} bill would be too large, please ask the staff`);
+    }
+
     const order = await tx.order.create({
       data: {
         tableId: table.id,

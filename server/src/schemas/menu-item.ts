@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Lab 07 F3: upper bound so a price always fits the 32-bit Int column (and leaves room for bill totals). */
+export const MAX_PRICE = 100_000_000;
+
 export const menuItemSchema = z.object({
   name: z
     .string({ error: (issue) => (issue.input === undefined ? 'Name is required' : 'Name must be a string') })
@@ -10,7 +13,8 @@ export const menuItemSchema = z.object({
   price: z
     .number({ error: (issue) => (issue.input === undefined ? 'Price is required' : 'Price must be a number') })
     .int('Price must be a whole number of VND')
-    .positive('Price must be greater than 0'),
+    .positive('Price must be greater than 0')
+    .max(MAX_PRICE, `Price must be at most ${MAX_PRICE} VND`),
   isAvailable: z.boolean().default(true),
   categoryId: z.number().int().positive().nullish(),
 });

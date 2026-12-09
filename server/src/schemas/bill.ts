@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const BILL_STATUSES = ['OPEN', 'PAID'] as const;
 export const PAYMENT_METHODS = ['CASH', 'CARD'] as const;
 
+/** Lab 07 F3: Bill.total is a Prisma Int (32-bit signed in SQLite and PostgreSQL). */
+export const MAX_BILL_TOTAL = 2_147_483_647;
+
 export const openBillSchema = z.object({
   tableNumber: z
     .number({ error: (issue) => (issue.input === undefined ? 'tableNumber is required' : 'Invalid table number') })
