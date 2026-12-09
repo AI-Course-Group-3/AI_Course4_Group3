@@ -79,7 +79,8 @@ describe('OrderTrackingPage', () => {
     fetchMock
       .mockResolvedValueOnce(jsonResponse(batch('PENDING')))
       .mockImplementationOnce(() => new Promise<Response>((resolve) => (finishSlow = resolve)))
-      .mockResolvedValue(jsonResponse(batch('SERVED')));
+      // A fresh Response per call: a Response body can only be read once.
+      .mockImplementation(async () => jsonResponse(batch('SERVED')));
     render(<OrderTrackingPage tableNumber={3} />);
     await screen.findByText('Pending');
 
