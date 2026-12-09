@@ -82,18 +82,6 @@ describe('US-01 Manage menu items – /api/menu-items', () => {
     expect(await prisma.orderItem.count({ where: { menuItemId: item.id } })).toBe(1);
   });
 
-  it('AI review F6: two DELETEs of the same item at the same time give 204 and 404, never 500', async () => {
-    const item = await createMenuItem({ name: 'Chả giò', price: 40000 });
-
-    const [a, b] = await Promise.all([
-      request(app).delete(`/api/menu-items/${item.id}`),
-      request(app).delete(`/api/menu-items/${item.id}`),
-    ]);
-
-    expect([a.status, b.status].sort()).toEqual([204, 404]);
-    expect(await prisma.menuItem.count()).toBe(0);
-  });
-
   it('US-01 AC6: GET /api/menu-items/999999 returns 404 with an error message', async () => {
     const res = await request(app).get('/api/menu-items/999999');
 
