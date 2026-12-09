@@ -68,7 +68,7 @@ describe('US-01 Manage menu items – /api/menu-items', () => {
   });
 
   // Lab 08 bug hunt B1: deleting a dish that is already on an order returned 500 (FK constraint).
-  it('bug B1 (PO decision pending, see PR #22): DELETE of an item that was already ordered returns 409 and keeps the item and the order', async () => {
+  it('bug B1 (default rule, docs/notes/lab-08.md): DELETE of an item that was already ordered returns 409 and keeps the item and the order', async () => {
     await prisma.diningTable.create({ data: { number: 4 } });
     const item = await createMenuItem({ name: 'Bánh xèo', price: 60000 });
     const order = await request(app).post('/api/tables/4/orders').send({ items: [{ menuItemId: item.id, quantity: 1 }] });

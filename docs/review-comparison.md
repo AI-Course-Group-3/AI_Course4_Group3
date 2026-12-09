@@ -24,7 +24,7 @@ Categories: `[correctness]` `[security]` `[performance]` `[readability]` `[tests
 |---|--------|----------|-----------|-----------------|------|------|------|------|
 | F1 | AI r1 | docs | `README.md:57` | DELETE row says 204 only; 409 undocumented; CLAUDE.md lists only 400/404/500 | medium | **valid, low** | line read | `00c64ec` |
 | F2 | AI r1 | docs | `docs/security-report.md:32` | Row 10 still "Later" for the bug the PR fixes; no notes entry | low | **valid, low** | line read | `00c64ec` + `docs/notes/lab-08.md` |
-| F3 | AI r1 | tests | `server/tests/menu-items.test.ts:71` | Test named after US-01 AC5 but asserts the opposite; rule not approved by PO | medium | **valid, medium** (business rule, PO decides) | PRD read | `10cff14` (renamed); PO decision still open |
+| F3 | AI r1 | tests | `server/tests/menu-items.test.ts:71` | Test named after US-01 AC5 but asserts the opposite; rule not approved by PO | medium | **valid, medium** (business rule, PO decides) | PRD read | `10cff14` (renamed); 409 kept as the default rule |
 | F4 | AI r1 | ux | `client/src/pages/OrderTrackingPage.tsx` | With polling, one failed request replaces the order list with an error | medium | **valid, medium** | new test red on old code: "Cooking" gone after a 500 | `ce86726` |
 | F5 | AI r1 | correctness | `OrderTrackingPage.tsx` | Overlapping polls; an older answer can overwrite a newer status | low | **valid, low** | new test red on old code: 4 requests instead of 2 | `ce86726`, `9148f59` |
 | F6 | AI r1 | correctness | `server/src/services/menu-item-service.ts` | Two DELETEs at once: second gets P2025 → 500 | low | **valid, low** | API test red: `[204, 500]` | `10cff14`, test made deterministic in `da66008` |
@@ -54,7 +54,7 @@ Totals for AI: **11 comments, 10 valid (91 %), 0 high, 3 medium.** 6 bugs or tes
 
 - **Best AI comment:** N1. It found that our own fix for F5 (skip a poll while one is running) creates a new failure: one hung request stops polling for good, with no notice. Specific line, why it matters (US-04 AC2), a concrete fix and a test to add.
 - **AI comment that was wrong:** N3, "ce86726 is a red commit". Running the tests at that commit shows 18/18 green.
-- **AI found a business-rule question but could not answer it:** F3 (409 vs soft delete for an ordered dish). Still open for the PO.
+- **AI found a business-rule question but could not answer it:** F3 (409 vs soft delete for an ordered dish). Settled by a person: 409 is the default, decided 2026-12-09 by Dương Trong ("làm và merge") as the default; the PO can switch to soft delete later.
 - **Human found, AI missed:** TODO (human).
 - **AI found, human missed:** TODO (human); candidates F4/N1 (timing on a bad network).
 
@@ -70,7 +70,7 @@ Drafted from 11 AI findings on PR #22 and 4 test-first bug fixes. **The team kee
 2. **Turn every correctness finding into a failing test before fixing it.** 6 findings were proven this way (F4–F7, N1, N2). The test also showed one finding to be wrong (N3), and that check took one command.
 3. **Run the AI review again after fixing its findings.** Round 2 found a medium regression (N1) caused by our own fix for round 1 (F5). The same agent wrote the fix and its test, so they shared the blind spot.
 4. **Don't trust AI claims about history or process without checking.** The only invalid finding (N3) was about a past commit, stated with "high confidence", and was not checked by running the tests.
-5. **AI can point at a business-rule conflict, but only the PO can settle it, and "0 security findings" is not proof of safety.** F3 (409 vs soft delete) is still open. Both rounds reported 0 security findings, but every staff endpoint is still open (US-07); the reviewer only saw the diff.
+5. **AI can point at a business-rule conflict, but only the PO can settle it, and "0 security findings" is not proof of safety.** F3 (409 vs soft delete) needed a person's decision. Both rounds reported 0 security findings, but every staff endpoint is still open (US-07); the reviewer only saw the diff.
 
 ## 7. Follow-up commits on PR #22
 

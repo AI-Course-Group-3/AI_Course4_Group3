@@ -20,7 +20,7 @@ Source: known risk #10 in `docs/security-report.md` (Lab 07).
 | 3. Hypothesis | `OrderItem.menuItemId` (`schema.prisma`) has no `onDelete` rule, so the database refuses to delete a dish that any order line points to (P2003). Nothing maps that error to a 4xx. Checked by reading the schema and the log; confirmed |
 | 4. Fix | Catch P2003 in `deleteMenuItem` and throw `HttpError(409, "…cannot be deleted. Mark it sold out instead.")`. No schema change, order and bill history stay intact; the manager page already shows the error text. Not chosen: cascade delete (would destroy paid bills), soft delete (needs a migration and a PO decision) |
 | 5. Regression | New test green; 13/13 in the file; full suite green |
-| Open question | The PRD does not say what happens to an ordered dish. **PO decision needed**: keep 409, or soft delete so US-01 AC5 stays true (AI review F3) |
+| Decision | The PRD does not say what happens to an ordered dish. **409 is the default rule**, decided 2026-12-09 by Dương Trong ("làm và merge") as the default; the PO can switch to soft delete later so US-01 AC5 stays true (AI review F3) |
 
 ### B2 – Guest tracking page never refreshes (US-04 AC2, issue #14)
 

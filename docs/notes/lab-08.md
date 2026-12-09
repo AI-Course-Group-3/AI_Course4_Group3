@@ -9,7 +9,7 @@ Guide: "Lab08_Code_Review_and_Debugging" (Session 8). Work done by the coding ag
 - [x] Part B. Real ROMS bugs B1–B4 debugged with reproduce → isolate → hypothesise → fix → regression: `docs/bug-hunt.md`.
 - [ ] Part B. Instructor's bug-hunt app (5 seeded bugs, not in this repo). *Human-only, in class.*
 - [x] Part C. Heuristics from the AI data in `docs/review-comparison.md` §6; the team adjusts them after the human data.
-- [ ] PO decision: ordered dish → keep 409 "mark it sold out", or soft delete (US-01 AC5).
+- [x] Ordered dish → **409 "mark it sold out"** is the default rule, decided 2026-12-09 by Dương Trong ("làm và merge") as the default; the PO can switch to soft delete later (a `deletedAt` column + migration, so US-01 AC5 holds for ordered dishes too).
 - [ ] Exit tickets: one personal rule per member. *Human-only.*
 
 ## How to verify
