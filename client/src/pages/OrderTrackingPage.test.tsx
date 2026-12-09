@@ -44,11 +44,51 @@ describe('OrderTrackingPage', () => {
 
     render(<OrderTrackingPage tableNumber={3} />);
     expect(await screen.findByText('Pending')).toBeInTheDocument();
+    // AI review F7: prove the second request comes from the 5 s timer, not from something else.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Served')).not.toBeInTheDocument();
 
     await act(() => vi.advanceTimersByTimeAsync(5000));
 
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(screen.getByText('Served')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith('/api/tables/3/orders', expect.anything());
+  });
+
+  it('AI review F4: a failed refresh keeps the orders on screen and shows a small notice', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(batch('COOKING')))
+      .mockResolvedValueOnce(jsonResponse({ error: 'Internal server error' }, 500))
+      .mockResolvedValue(jsonResponse(batch('READY')));
+    render(<OrderTrackingPage tableNumber={3} />);
+    await screen.findByText('Cooking');
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    expect(screen.getByText('Cooking')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/could not refresh/i);
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    expect(screen.getByText('Ready')).toBeInTheDocument();
+    expect(screen.queryByText(/could not refresh/i)).not.toBeInTheDocument();
+  });
+
+  it('AI review F5: does not start a new request while the previous one is still running', async () => {
+    let finishSlow: (value: Response) => void = () => {};
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(batch('PENDING')))
+      .mockImplementationOnce(() => new Promise<Response>((resolve) => (finishSlow = resolve)))
+      .mockResolvedValue(jsonResponse(batch('SERVED')));
+    render(<OrderTrackingPage tableNumber={3} />);
+    await screen.findByText('Pending');
+
+    await act(() => vi.advanceTimersByTimeAsync(5000)); // slow request starts
+    await act(() => vi.advanceTimersByTimeAsync(10000)); // two ticks while it is running
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await act(async () => finishSlow(jsonResponse(batch('READY'))));
+    expect(await screen.findByText('Ready')).toBeInTheDocument();
   });
 
   it('bug B2: does not poll while the tab is hidden, and refreshes when it is shown again', async () => {

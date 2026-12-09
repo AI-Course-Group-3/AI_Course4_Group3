@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listTableOrders } from '../api/tables';
 import type { Order, OrderItemStatus } from '../types';
 
@@ -19,14 +19,25 @@ export default function OrderTrackingPage({ tableNumber }: { tableNumber: number
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const loaded = useRef(false);
+  const inFlight = useRef(false);
 
   const reload = useCallback(async () => {
+    // AI review F5: one request at a time, so a slow old answer cannot overwrite a newer one.
+    if (inFlight.current) return;
+    inFlight.current = true;
     try {
       setOrders(await listTableOrders(tableNumber));
+      loaded.current = true;
       setError('');
+      setRefreshFailed(false);
     } catch (e) {
-      setError((e as Error).message);
+      // AI review F4: once orders are on screen, a failed poll keeps them and shows a small notice.
+      if (loaded.current) setRefreshFailed(true);
+      else setError((e as Error).message);
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   }, [tableNumber]);
@@ -54,6 +65,9 @@ export default function OrderTrackingPage({ tableNumber }: { tableNumber: number
         <h1>Table {tableNumber} – Your orders</h1>
         <a href={`/table/${tableNumber}`}>Back to menu</a>
       </header>
+      <p role="status" className="muted">
+        {refreshFailed ? 'Could not refresh. Showing the last known status; retrying…' : ''}
+      </p>
 
       {loading ? (
         <p>Loading…</p>
