@@ -15,6 +15,8 @@ interface Props {
   sending: boolean;
   error: string;
   message: string;
+  /** Link to the guest's tracking page, shown next to the "Order sent" message (#16). */
+  ordersHref: string;
   onChangeQuantity: (id: number, delta: number) => void;
   onSend: () => void;
 }
@@ -27,7 +29,7 @@ const stepButton =
  * Desktop (lg): a sticky side panel with the lines always shown. One element, so one "Send order" button.
  */
 export default function CartPanel(props: Props) {
-  const { lines, total, maxQuantity, sending, error, message, onChangeQuantity, onSend } = props;
+  const { lines, total, maxQuantity, sending, error, message, ordersHref, onChangeQuantity, onSend } = props;
   const [open, setOpen] = useState(false);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
   const hasSoldOutLine = lines.some((line) => !line.item?.isAvailable);
@@ -117,6 +119,14 @@ export default function CartPanel(props: Props) {
       <p role="status" className="m-0 text-small text-success empty:hidden">
         {message}
       </p>
+      {message && (
+        <a
+          href={ordersHref}
+          className="mt-xs inline-flex min-h-touch items-center font-semibold text-accent focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          Track your order
+        </a>
+      )}
 
       <button
         type="button"

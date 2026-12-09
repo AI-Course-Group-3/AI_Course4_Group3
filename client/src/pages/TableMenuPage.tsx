@@ -136,6 +136,7 @@ export default function TableMenuPage({ tableNumber }: { tableNumber: number }) 
         sending={sending}
         error={error}
         message={message}
+        ordersHref={`/table/${tableNumber}/orders`}
         onChangeQuantity={changeQuantity}
         onSend={handleSend}
       />
