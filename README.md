@@ -54,7 +54,7 @@ Mở:
 | GET | `/api/menu-items/:id` | Chi tiết, 404 nếu không có |
 | POST | `/api/menu-items` | Tạo mới, 201 |
 | PUT | `/api/menu-items/:id` | Cập nhật |
-| DELETE | `/api/menu-items/:id` | Xóa, 204 |
+| DELETE | `/api/menu-items/:id` | Xóa, 204; 404 nếu không có; 409 nếu món đã có trong đơn (dùng "hết món" thay vì xóa) |
 
 Dữ liệu sai trả về HTTP 400 với `{ "error": "..." }`.
 
