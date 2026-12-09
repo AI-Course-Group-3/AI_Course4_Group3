@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# Lab 07: the jobs only read the code.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -42,7 +46,8 @@ jobs:
   # Lab 07: SAST. Not a required check yet; make it required in branch protection once clean.
   security:
     runs-on: ubuntu-latest
-    container: semgrep/semgrep
+    # Pinned by digest (semgrep/semgrep:latest pulled on 2026-12-09); update it on purpose.
+    container: semgrep/semgrep@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: semgrep scan --config auto --error

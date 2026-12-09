@@ -42,6 +42,33 @@ describe('SEC F3: money values stay inside what the database can store', () => {
     expect(await prisma.menuItem.count()).toBe(0);
   });
 
+  it('exactly 100 000 000 VND is still accepted by the API', async () => {
+    const res = await request(app).post('/api/menu-items').send({ name: 'Tôm hùm', price: 100_000_000 });
+
+    expect(res.status).toBe(201);
+    expect((await prisma.menuItem.findUnique({ where: { id: res.body.id } }))?.price).toBe(100_000_000);
+  });
+
+  it('a table total of exactly 2 147 483 647 VND is accepted and billed; 1 VND more is refused', async () => {
+    await createTable(6);
+    const big = await createMenuItem({ name: 'Rượu vang', price: 100_000_000 });
+    const rest = await createMenuItem({ name: 'Tiệc', price: 47_483_647 });
+    const oneVnd = await createMenuItem({ name: 'Tăm', price: 1 });
+
+    const atLimit = await request(app)
+      .post('/api/tables/6/orders')
+      .send({ items: [{ menuItemId: big.id, quantity: 21 }, { menuItemId: rest.id, quantity: 1 }] });
+    expect(atLimit.status).toBe(201);
+
+    const over = await request(app).post('/api/tables/6/orders').send({ items: [{ menuItemId: oneVnd.id, quantity: 1 }] });
+    expect(over.status).toBe(400);
+    expect(await prisma.order.count()).toBe(1);
+
+    const bill = await request(app).post('/api/bills').send({ tableNumber: 6 });
+    expect(bill.status).toBe(200);
+    expect(bill.body.total).toBe(2_147_483_647);
+  });
+
   it('a batch that would push the table total past the bill limit returns 400 and the table can still be billed', async () => {
     await createTable(4);
     const item = await createMenuItem({ name: 'Rượu vang', price: 100_000_000 });

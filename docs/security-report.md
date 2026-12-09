@@ -43,7 +43,7 @@ Severity: H = anyone can read/change/delete others' data, leak secrets or run co
 | 21 | Semgrep | `detect-non-literal-regexp` | `server/tests/us-04-waiter.test.ts:91` | **False positive** | – | Not exploitable (`from` comes from the test's own `it.each(['PENDING','COOKING'])` list). Still the only `--config auto` finding, so with Dương Trong's OK (2026-12-09) the assertion became `toContain(`${from} to SERVED`)`: same check, no regex, no `nosemgrep` |
 | 22 | Semgrep | `javascript-confirm` (best-practice) | `client/src/pages/CashierPage.tsx:126` | **False positive** | – | Ignore: `confirm` is the component's own async function, not `window.confirm` |
 | 23 | Semgrep | `jsx-not-internationalized` × 49 (portability, not security) | `client/src/**/*.tsx` | Not a security issue | – | Ignore: style rule, not security; the PRD has no multi-language requirement |
-| 24 | Semgrep (legacy) | `weak-random` × 6, `html-in-template-string` × 7, `unsafe-formatstring` × 6, `spring-actuator-dangerous-endpoints-enabled`, `detected-bcrypt-hash` × 8 (seed SQL) | `legacy/**`, `docs/legacy/SEED_ROMS_DATABASE_14112026.sql` | Real in the old app, but that app is not built or deployed (CLAUDE.md: read-only reference) | L | Ignore for the new app; `legacy/`, `docs/legacy/` in `.semgrepignore` so CI checks the code we ship. The secrets in it are item 1, which is not ignored |
+| 24 | Semgrep (legacy) | `weak-random` × 6, `html-in-template-string` × 7, `unsafe-formatstring` × 6, `spring-actuator-dangerous-endpoints-enabled`, `detected-bcrypt-hash` × 8 (seed SQL) | `legacy/**`, `docs/legacy/SEED_ROMS_DATABASE_14112026.sql` | Real in the old app, but that app is not built or deployed (CLAUDE.md: read-only reference) | L | Ignore for the new app; `legacy/`, `docs/legacy/` in `.semgrepignore` so CI checks the code we ship. The secrets in it are item 1: removed from the tree in this PR, but CI does not watch `legacy/` for new ones (scan it by hand with `--include 'legacy/**' --config p/secrets` if anyone edits it) |
 
 ## 3. The five manual checks
 
@@ -75,7 +75,7 @@ After each fix the matching tests turned green; after F7 all **67** unit/API tes
 **Risk:** the repo `AI-Course-Group-3/AI_Course4_Group3` is public. Anyone can read the old app's SQL Server password, JWT signing secret (forge staff/admin tokens for any deployment that still uses it), PayOS API and checksum keys (create payment links / fake payment webhooks on the restaurant's PayOS account), the Gmail app password (send mail as the restaurant), and the VPS root password with its address (full server takeover). Found by Semgrep `generic/secrets` on `legacy/` and by the manual git history check. Introduced in commit `45c0eb9` (2026-11-30, "move legacy Spring/React code to legacy/").
 **What must happen (in this order):**
 1. **Team, now:** change the VPS root password (better: SSH keys only, disable password login), revoke and recreate the PayOS keys, revoke the Gmail app password, change the SQL Server `sa`/app password, generate a new JWT secret. Write the date of each rotation here: _…to be filled in by the team…_
-2. **Done in this PR** (Dương Trong chose "remove from code + rotate" on 2026-12-09, an approved exception to "do not edit `legacy/`"): Spring properties use plain `${SPRING_DATASOURCE_PASSWORD}`, `${JWT_SECRET}`, `${PAYOS_API_KEY}`, `${PAYOS_CHECKSUM_KEY}`, `${MAIL_PASSWORD}` with no default; `PayOsServiceImpl` lost its hard-coded `@Value` fallbacks; `docker-compose.yml` requires `DB_PASSWORD` / `JWT_SECRET` from `.env` (`${VAR:?…}`); `reset_database_for_demo.py` reads `VPS_PASS` from the environment; the two `docs/legacy` files show `<DB_PASSWORD>` / `<VPS_PASSWORD>` placeholders. 7 files, only the secret lines changed, CRLF kept. Check: a script took every leaked value from the previous commit and ran `git grep -F` for it on the new tree → **0 files**. (The VPS address is still in the script; it is not a secret by itself, but change the root password before anything else.)
+2. **Done in this PR** (Dương Trong chose "remove from code + rotate" on 2026-12-09, an approved exception to "do not edit `legacy/`"): Spring properties use plain `${SPRING_DATASOURCE_PASSWORD}`, `${JWT_SECRET}`, `${PAYOS_API_KEY}`, `${PAYOS_CHECKSUM_KEY}`, `${MAIL_PASSWORD}` with no default; `PayOsServiceImpl` lost its hard-coded `@Value` fallbacks; `docker-compose.yml` requires `DB_PASSWORD` / `JWT_SECRET` from `.env` (`${VAR:?…}`); `reset_database_for_demo.py` reads `VPS_PASS` from the environment; the two `docs/legacy` files show `<DB_PASSWORD>` / `<VPS_PASSWORD>` placeholders. 7 files, only the secret lines changed, CRLF kept. Check: a script took every leaked value from the previous commit and ran `git grep -F` for it on the new tree → **0 files**. After review, two more fallbacks were removed: `app.security.master-recovery-key` (AuthServiceImpl, a secret) and `payos.client-id` (PayOsServiceImpl and both properties files); rotate them too. The script also reads `DB_PASSWORD` from the environment now. The remaining `${key:default}` values in the legacy Java were classified without printing them: URLs, bank BIN/number/name of the PayOS account, model name, upload dir, empty values; none is a credential. (The VPS address is still in the script; it is not a secret by itself, but change the root password before anything else.)
 3. Removing them from history (`git filter-repo`) rewrites everyone's history: only with the lecturer's approval. Until the keys are rotated, deleting the text does not help, because every clone and fork keeps it.
 **Why this is only half the fix:** the values are still in commit `45c0eb9` and every clone/fork; only rotation makes them useless.
 **Rule added to CLAUDE.md:** secrets only in `.env`, never as `${VAR:default}` fallbacks; a leaked secret is rotated.
@@ -92,11 +92,11 @@ After each fix the matching tests turned green; after F7 all **67** unit/API tes
  ...
      .min(1, 'Order must contain at least one item')
 +    .max(MAX_ORDER_LINES, `Order can contain at most ${MAX_ORDER_LINES} lines`),
- // zod 4 renamed the error options; messages are unchanged, e.g.
+ // zod 4 renamed the error options; our own messages are unchanged, e.g.
 -    .number({ required_error: 'Price is required', invalid_type_error: 'Price must be a number' })
 +    .number({ error: (issue) => (issue.input === undefined ? 'Price is required' : 'Price must be a number') })
 ```
-**Why the fix works:** since zod 4.6.6, `.max()` is checked before the elements are parsed, so an oversized array is rejected with one issue, whatever its size. Both parts are needed: the upgrade alone does not help an array without `.max()`. All existing tests (which pin the exact error messages) still pass.
+**Why the fix works:** since zod 4.6.6, `.max()` is checked before the elements are parsed, so an oversized array is rejected with one issue, whatever its size. Both parts are needed: the upgrade alone does not help an array without `.max()`. All existing tests (which pin the exact error messages) still pass. **API change to note:** fields without our own message now get zod 4's default text, e.g. `categoryId`, `description`, `isAvailable` of the wrong type, or a body that is not an object: "Expected number, received string" became "Invalid input: expected number, received string". The client shows `error` as text, so nothing breaks.
 **Evidence:** test "stops at the size limit instead of validating 10 000 bad lines one by one" (20 000 issues before, 1 after) and "51 lines returns 400 and saves nothing". `npm audit`: `zod` is gone.
 
 ### F3 – Money values overflow the database column (Medium) – commit `d13ebe7`
@@ -117,7 +117,8 @@ After each fix the matching tests turned green; after F7 all **67** unit/API tes
 +    }
 ```
 **Why the fix works:** the bound is enforced where the money enters the system (menu price, new batch), on the server, inside the same transaction that writes the batch, so every stored price and every later bill total fits the column. The bill code did not need to change. 100 000 000 VND per dish is far above any real menu price; the PO can lower it.
-**Evidence:** tests "a price above 100 000 000 VND returns 400 (was 500) and nothing is saved" and "a batch that would push the table total past the bill limit returns 400 and the table can still be billed" (the bill opens with total 2 100 000 000).
+**Follow-up for Session 9 (PostgreSQL):** the check reads the open total and inserts in one transaction. SQLite serialises writes, so this is safe today; on PostgreSQL's default isolation two parallel batches could both pass. When moving, use `isolationLevel: 'Serializable'` for this transaction or lock the table row first.
+**Evidence:** tests "exactly 100 000 000 VND is still accepted by the API", "a table total of exactly 2 147 483 647 VND is accepted and billed; 1 VND more is refused" (boundary tests added after review), "a price above 100 000 000 VND returns 400 (was 500) and nothing is saved" and "a batch that would push the table total past the bill limit returns 400 and the table can still be billed" (the bill opens with total 2 100 000 000).
 
 ### F4 – Body-parser client errors reported as 500 (Low) – commit `e04b7af`
 **Risk:** any body over 100 kB returned 500 and logged a full stack trace, so an attacker could fill the logs with "server errors" and hide real ones; clients could not tell their own mistake from a server fault.
@@ -159,6 +160,10 @@ After each fix the matching tests turned green; after F7 all **67** unit/API tes
 - npm audit: 10 → 8; `zod`, `vite`, `esbuild` gone; what is left is dev tooling (items 11–13).
 - CI `security` job (`semgrep scan --config auto --error`, 261 registry rules, 102 files): [first run on PR #20](https://github.com/AI-Course-Group-3/AI_Course4_Group3/actions/runs/48205275252) found **1** finding, item 21 (test-only false positive), so the job is red. `--config auto` did not report any of the app findings above. Fixed after Dương Trong's OK by changing that assertion to `toContain` (item 21); the next run is the evidence that the job is clean. The `test` job (incl. `npm audit`) passed in the same run.
 
+## 4b. Review
+
+AI review of the branch by the repo's `code-reviewer` subagent (Claude, 2026-12-09): nothing blocking; its should-fix items (zod default messages, PostgreSQL race, unpinned Semgrep image, legacy script placeholder, legacy fallbacks, boundary tests) are handled above. **A human review by the team's Reviewer is still owed**; this is not one.
+
 ## 5. Part D – Prompt-injection demo (instructor-led)
 
 _To be filled in by the team during the demo; the agent did not attend it._
@@ -173,7 +178,7 @@ Where untrusted text can reach **our** agent: `mvp-feedback` issues and PR comme
 
 ## 6. Prevention
 
-- **CI** (`.github/workflows/ci.yml`): new `security` job (`semgrep/semgrep` container, `semgrep scan --config auto --error`), not a required check yet: make it required in Settings → Branches once its first run is clean. `npm audit --audit-level=high` runs in the `test` job right after `npm ci`; it is `continue-on-error` for now because the only high/critical advisories left are in dev tools that need a major upgrade (items 11, 12; due Session 8 for Vitest 5, Session 9 for Prisma 7). Remove `continue-on-error` after those upgrades. Actions pinned to SHAs.
+- **CI** (`.github/workflows/ci.yml`): new `security` job (`semgrep/semgrep` container, `semgrep scan --config auto --error`), not a required check yet: make it required in Settings → Branches once its first run is clean. `npm audit --audit-level=high` runs in the `test` job right after `npm ci`; it is `continue-on-error` for now because the only high/critical advisories left are in dev tools that need a major upgrade (items 11, 12; due Session 8 for Vitest 5, Session 9 for Prisma 7). Remove `continue-on-error` after those upgrades. Actions pinned to SHAs, the Semgrep image pinned by digest, and the workflow token limited to `permissions: contents: read`.
 - **`.semgrepignore`**: `node_modules/`, build output, `legacy/`, `docs/legacy/`, `docs/design/` (reasons in the file).
 - **CLAUDE.md**: new "Security rules" section, plus the scan commands.
 

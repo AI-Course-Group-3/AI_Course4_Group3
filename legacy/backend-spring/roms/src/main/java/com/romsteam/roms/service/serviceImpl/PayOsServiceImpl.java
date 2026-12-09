@@ -46,7 +46,7 @@ public class PayOsServiceImpl implements PayOsService {
     private final ObjectMapper objectMapper;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${payos.client-id:900bfd44-68c9-4a33-8e7f-3219a6bf03cd}")
+    @Value("${payos.client-id}")
     private String clientId;
 
     @Value("${payos.api-key}")
