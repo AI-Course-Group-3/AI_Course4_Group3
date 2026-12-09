@@ -36,3 +36,7 @@ Thumbs.db
 
 # Local scratch scripts
 scratch/
+
+# Lab 07 scan output (findings go in docs/security-report.md, not the raw files)
+semgrep*.txt
+npm-audit*.json
