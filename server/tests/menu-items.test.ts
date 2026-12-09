@@ -68,7 +68,7 @@ describe('US-01 Manage menu items – /api/menu-items', () => {
   });
 
   // Lab 08 bug hunt B1: deleting a dish that is already on an order returned 500 (FK constraint).
-  it('US-01 AC5 (bug B1): DELETE of an item that was already ordered returns 409 and keeps the item and the order', async () => {
+  it('bug B1 (PO decision pending, see PR #22): DELETE of an item that was already ordered returns 409 and keeps the item and the order', async () => {
     await prisma.diningTable.create({ data: { number: 4 } });
     const item = await createMenuItem({ name: 'Bánh xèo', price: 60000 });
     const order = await request(app).post('/api/tables/4/orders').send({ items: [{ menuItemId: item.id, quantity: 1 }] });
@@ -80,6 +80,18 @@ describe('US-01 Manage menu items – /api/menu-items', () => {
     expect(res.body).toEqual({ error: expect.stringContaining('sold out') });
     expect(await prisma.menuItem.count({ where: { id: item.id } })).toBe(1);
     expect(await prisma.orderItem.count({ where: { menuItemId: item.id } })).toBe(1);
+  });
+
+  it('AI review F6: two DELETEs of the same item at the same time give 204 and 404, never 500', async () => {
+    const item = await createMenuItem({ name: 'Chả giò', price: 40000 });
+
+    const [a, b] = await Promise.all([
+      request(app).delete(`/api/menu-items/${item.id}`),
+      request(app).delete(`/api/menu-items/${item.id}`),
+    ]);
+
+    expect([a.status, b.status].sort()).toEqual([204, 404]);
+    expect(await prisma.menuItem.count()).toBe(0);
   });
 
   it('US-01 AC6: GET /api/menu-items/999999 returns 404 with an error message', async () => {

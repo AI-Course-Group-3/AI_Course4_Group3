@@ -62,6 +62,10 @@ export async function deleteMenuItem(id: number) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2003') {
       throw new HttpError(409, 'This dish is on existing orders and cannot be deleted. Mark it sold out instead.');
     }
+    // AI review F6: a second DELETE racing the first finds no row (P2025): that is a 404, not a 500.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
+      throw new HttpError(404, 'Menu item not found');
+    }
     throw err;
   }
 }
