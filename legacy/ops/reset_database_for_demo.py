@@ -6,6 +6,7 @@ Sử dụng: Chạy file này trước khi vào phòng chấm thi 5-10 phút đ�
 đồng thời nạp mới toàn bộ kịch bản demo sống động với thời gian thực (Dynamic Realtime).
 """
 
+import os
 import paramiko
 import sys
 import time
@@ -14,7 +15,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 VPS_HOST = '222.255.184.250'
 VPS_USER = 'root'
-VPS_PASS = 'Romsswp391!@'
+VPS_PASS = os.environ['VPS_PASS']  # Lab 07: never hard-code; the old value leaked and must be rotated
 LOCAL_SQL_FILE = 'Documents/SEED_ROMS_DATABASE_14112026.sql'
 REMOTE_TMP_SQL = '/tmp/SEED_ROMS_DATABASE_14112026.sql'
 
@@ -41,7 +42,7 @@ print("   -> Tải file lên VPS thành công!")
 print("3. Sao chép vào container Database và thực thi làm sạch toàn bộ dữ liệu...")
 cmds = [
     f'docker cp {REMOTE_TMP_SQL} roms-database:/tmp/seed_clean.sql',
-    'docker exec roms-database /opt/mssql-tools18/bin/sqlcmd -I -S localhost -U sa -P "RomsPass123@2026" -C -d ROMS_DB -i /tmp/seed_clean.sql'
+    'docker exec roms-database /opt/mssql-tools18/bin/sqlcmd -I -S localhost -U sa -P "<DB_PASSWORD>" -C -d ROMS_DB -i /tmp/seed_clean.sql'
 ]
 
 start_time = time.time()
@@ -69,7 +70,7 @@ PRINT '--- THỐNG KÊ ĐƠN ĐẶT BÀN ---';
 SELECT status, COUNT(*) AS count_res FROM reservations GROUP BY status;
 """
 
-cmd_check = f'docker exec roms-database /opt/mssql-tools18/bin/sqlcmd -I -S localhost -U sa -P "RomsPass123@2026" -C -d ROMS_DB -W -Q "{check_query}"'
+cmd_check = f'docker exec roms-database /opt/mssql-tools18/bin/sqlcmd -I -S localhost -U sa -P "<DB_PASSWORD>" -C -d ROMS_DB -W -Q "{check_query}"'
 stdin, stdout, stderr = ssh.exec_command(cmd_check)
 print(stdout.read().decode('utf-8'))
 

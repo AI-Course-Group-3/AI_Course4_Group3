@@ -49,10 +49,10 @@ public class PayOsServiceImpl implements PayOsService {
     @Value("${payos.client-id:900bfd44-68c9-4a33-8e7f-3219a6bf03cd}")
     private String clientId;
 
-    @Value("${payos.api-key:fab51133-4393-4929-b4c5-bc3eb7b685a5}")
+    @Value("${payos.api-key}")
     private String apiKey;
 
-    @Value("${payos.checksum-key:4d64dda3d0d8030d3d3a30ce4c83006a3ebb6e181440fa3b238ee0055628b1e7}")
+    @Value("${payos.checksum-key}")
     private String checksumKey;
 
     @Value("${payos.api-url:https://api-merchant.payos.vn/v2/payment-requests}")
