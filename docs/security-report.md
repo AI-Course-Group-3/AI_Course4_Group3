@@ -157,7 +157,7 @@ After each fix the matching tests turned green; after F7 all **67** unit/API tes
 ### Re-scan after the fixes
 - Semgrep (same local packs, with the new `.semgrepignore`): security findings 6 → 2, both test-only false positives (items 20, 21). Nothing new from the changed files.
 - npm audit: 10 → 8; `zod`, `vite`, `esbuild` gone; what is left is dev tooling (items 11–13).
-- CI `security` job (`semgrep scan --config auto --error`): first run on the PR: _link to be added after the run_.
+- CI `security` job (`semgrep scan --config auto --error`, 261 registry rules, 102 files): [first run on PR #20](https://github.com/AI-Course-Group-3/AI_Course4_Group3/actions/runs/48205275252) found **1** finding, item 21 (test-only false positive), so the job is red. `--config auto` did not report any of the app findings above. To turn it green without `nosemgrep`, the test line `toMatch(new RegExp(`${from} to SERVED`))` can become `toContain(`${from} to SERVED`)` (same check, no regex); CLAUDE.md requires asking before changing a test, so this waits for the team. The `test` job (incl. `npm audit`) passed in the same run.
 
 ## 5. Part D – Prompt-injection demo (instructor-led)
 
