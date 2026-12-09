@@ -74,6 +74,29 @@ describe('OrderTrackingPage', () => {
     expect(screen.queryByText(/could not refresh/i)).not.toBeInTheDocument();
   });
 
+  it('round-2 review N1: a request that never answers is aborted, the notice shows and polling goes on', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(batch('PENDING')))
+      // Like a stuck mobile connection: never settles, only rejects when aborted (as real fetch does).
+      .mockImplementationOnce(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) =>
+            init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError'))),
+          ),
+      )
+      .mockImplementation(async () => jsonResponse(batch('SERVED')));
+    render(<OrderTrackingPage tableNumber={3} />);
+    await screen.findByText('Pending');
+
+    await act(() => vi.advanceTimersByTimeAsync(5000)); // hung request starts
+    await act(() => vi.advanceTimersByTimeAsync(5000)); // aborted after one interval
+    expect(screen.getByRole('status')).toHaveTextContent(/could not refresh/i);
+    expect(screen.getByText('Pending')).toBeInTheDocument();
+
+    await act(() => vi.advanceTimersByTimeAsync(5000)); // next tick polls again
+    expect(screen.getByText('Served')).toBeInTheDocument();
+  });
+
   it('AI review F5: does not start a new request while the previous one is still running', async () => {
     let finishSlow: (value: Response) => void = () => {};
     fetchMock

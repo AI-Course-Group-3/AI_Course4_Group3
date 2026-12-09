@@ -27,8 +27,11 @@ export default function OrderTrackingPage({ tableNumber }: { tableNumber: number
     // AI review F5: one request at a time, so a slow old answer cannot overwrite a newer one.
     if (inFlight.current) return;
     inFlight.current = true;
+    // Round-2 review N1: a hung request would block every later poll, so give up after one interval.
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), TRACKING_POLL_MS);
     try {
-      setOrders(await listTableOrders(tableNumber));
+      setOrders(await listTableOrders(tableNumber, controller.signal));
       loaded.current = true;
       setError('');
       setRefreshFailed(false);
@@ -37,6 +40,7 @@ export default function OrderTrackingPage({ tableNumber }: { tableNumber: number
       if (loaded.current) setRefreshFailed(true);
       else setError((e as Error).message);
     } finally {
+      window.clearTimeout(timeout);
       inFlight.current = false;
       setLoading(false);
     }
