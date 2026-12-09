@@ -58,7 +58,7 @@ public class AuthServiceImpl implements AuthService {
     private final long serverStartupTime = System.currentTimeMillis();
 
     @Value("${app.security.master-recovery-key}")
-    private String masterRecoveryKey = "ROMS-RECOVERY-2026";
+    private String masterRecoveryKey;
 
     // Lưu trữ OTP tạm thời trong bộ nhớ thread-safe với thời hạn 5 phút
     private static class OtpEntry {
