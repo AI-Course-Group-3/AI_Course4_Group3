@@ -52,7 +52,7 @@ npx playwright install chromium   # first time only, downloads the E2E browser
 - TypeScript strict mode; no `any` unless a comment explains why.
 - REST under `/api/<plural-kebab-case>`, e.g. `/api/menu-items`.
 - Validate every request body and id parameter with zod in the route layer.
-- Errors are `{ "error": "<message>" }` with the right status: 400 invalid input, 404 not found, 500 unexpected.
+- Errors are `{ "error": "<message>" }` with the right status: 400 invalid input, 404 not found, 409 conflict with existing data (e.g. deleting a dish that is on an order), 500 unexpected.
 - Prices are integer VND, never floats.
 - Files in kebab-case; React components in PascalCase.
 - Use only the tokens in styles/tokens.css for colours and spacing (also type sizes): Tailwind classes such as `bg-primary`, `text-neutral-500`, `p-lg`, `gap-sm`, `text-h1`, or `var(--color-…)` / `var(--spacing-…)` in CSS. No hex colours or px spacing in components; add a token first if one is missing. (Lab 06)

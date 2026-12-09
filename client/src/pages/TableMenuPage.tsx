@@ -4,20 +4,10 @@ import { getTable, placeOrder } from '../api/tables';
 import CartPanel from '../components/CartPanel';
 import CategoryNav from '../components/CategoryNav';
 import MenuItemCard from '../components/MenuItemCard';
+import { groupByCategory } from '../lib/group-by-category';
 import type { MenuItem } from '../types';
 
 const MAX_QUANTITY = 50;
-const NO_CATEGORY = 'Khác';
-
-/** Groups available items by category name, keeping the order categories first appear in. */
-function groupByCategory(items: MenuItem[]) {
-  const groups = new Map<string, MenuItem[]>();
-  for (const item of items) {
-    const key = item.category?.name ?? NO_CATEGORY;
-    groups.set(key, [...(groups.get(key) ?? []), item]);
-  }
-  return [...groups.entries()];
-}
 
 export default function TableMenuPage({ tableNumber }: { tableNumber: number }) {
   const [menu, setMenu] = useState<MenuItem[]>([]);
@@ -146,6 +136,7 @@ export default function TableMenuPage({ tableNumber }: { tableNumber: number }) 
         sending={sending}
         error={error}
         message={message}
+        ordersHref={`/table/${tableNumber}/orders`}
         onChangeQuantity={changeQuantity}
         onSend={handleSend}
       />
