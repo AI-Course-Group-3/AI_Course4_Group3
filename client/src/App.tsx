@@ -1,6 +1,7 @@
 import CashierPage from './pages/CashierPage';
 import KitchenPage from './pages/KitchenPage';
 import MenuItemsPage from './pages/MenuItemsPage';
+import NotFoundPage from './pages/NotFoundPage';
 import OrderTrackingPage from './pages/OrderTrackingPage';
 import TableMenuPage from './pages/TableMenuPage';
 import WaiterPage from './pages/WaiterPage';
@@ -53,10 +54,19 @@ export default function App() {
     );
   }
 
+  if (pathname === '/') {
+    return (
+      <main className="page">
+        <h1>ROMS – Menu</h1>
+        <MenuItemsPage />
+      </main>
+    );
+  }
+
+  // Lab 08 bug B3 (#15): anything else used to fall through to the manager page above.
   return (
     <main className="page">
-      <h1>ROMS – Menu</h1>
-      <MenuItemsPage />
+      <NotFoundPage />
     </main>
   );
 }
