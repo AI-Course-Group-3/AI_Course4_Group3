@@ -1,0 +1,68 @@
+// Lab 08 bug hunt B2 (issue #14): the guest tracking page loaded once and never refreshed.
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import OrderTrackingPage from './OrderTrackingPage';
+
+const fetchMock = vi.fn();
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+}
+
+function batch(status: string) {
+  return [
+    {
+      id: 7,
+      tableId: 3,
+      status: 'OPEN',
+      createdAt: '2026-12-09T03:00:00.000Z',
+      items: [{ id: 70, menuItemId: 2, quantity: 1, unitPrice: 50000, status, menuItem: { id: 2, name: 'Phở gà' } }],
+    },
+  ];
+}
+
+function setHidden(hidden: boolean) {
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  fetchMock.mockReset();
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  setHidden(false);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe('OrderTrackingPage', () => {
+  it('US-04 AC2 (bug B2): shows "Served" within 5 s without a manual reload', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(batch('PENDING'))).mockResolvedValue(jsonResponse(batch('SERVED')));
+
+    render(<OrderTrackingPage tableNumber={3} />);
+    expect(await screen.findByText('Pending')).toBeInTheDocument();
+
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+
+    expect(screen.getByText('Served')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/tables/3/orders', expect.anything());
+  });
+
+  it('bug B2: does not poll while the tab is hidden, and refreshes when it is shown again', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(batch('PENDING')));
+    render(<OrderTrackingPage tableNumber={3} />);
+    await screen.findByText('Pending');
+    const callsAfterLoad = fetchMock.mock.calls.length;
+
+    setHidden(true);
+    await act(() => vi.advanceTimersByTimeAsync(15000));
+    expect(fetchMock.mock.calls.length).toBe(callsAfterLoad);
+
+    fetchMock.mockResolvedValue(jsonResponse(batch('READY')));
+    await act(async () => setHidden(false));
+    expect(await screen.findByText('Ready')).toBeInTheDocument();
+  });
+});
