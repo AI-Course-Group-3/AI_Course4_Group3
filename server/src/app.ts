@@ -7,6 +7,12 @@ import { tablesRouter } from './routes/tables';
 
 export const app = express();
 
+// Lab 07 F5: do not tell attackers which framework runs here, and stop MIME sniffing of API responses.
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
 app.use(express.json());
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
