@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# Lab 07: the jobs only read the code.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -13,12 +17,17 @@ jobs:
       # this one is only for the migrate step below.
       DATABASE_URL: file:./ci.db
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Lab 07: fails on high/critical advisories. Not blocking yet: the only ones left are in
+      # dev tools (Prisma CLI 6, Vitest 3) and need a major upgrade, see docs/security-report.md.
+      # Remove continue-on-error once those upgrades land.
+      - run: npm audit --audit-level=high
+        continue-on-error: true
       - run: npx prisma generate --schema server/prisma/schema.prisma
       - run: npx prisma migrate deploy --schema server/prisma/schema.prisma
       - run: npm run lint --if-present
@@ -26,10 +35,19 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: playwright-report
           path: |
             playwright-report/
             test-results/
+
+  # Lab 07: SAST. Not a required check yet; make it required in branch protection once clean.
+  security:
+    runs-on: ubuntu-latest
+    # Pinned by digest (semgrep/semgrep:latest pulled on 2026-12-09); update it on purpose.
+    container: semgrep/semgrep@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: semgrep scan --config auto --error

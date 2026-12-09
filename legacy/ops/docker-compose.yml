@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
     environment:
       - ACCEPT_EULA=Y
-      - MSSQL_SA_PASSWORD=${DB_PASSWORD:-RomsPass123@2026}
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD in .env}
       - MSSQL_PID=Developer
       - TZ=Asia/Ho_Chi_Minh
     ports:
@@ -37,7 +37,7 @@ services:
         condition: service_healthy
     restart: "no"
     environment:
-      - DB_PASSWORD=${DB_PASSWORD:-RomsPass123@2026}
+      - DB_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD in .env}
       - TZ=Asia/Ho_Chi_Minh
     entrypoint:
       - bash
@@ -66,9 +66,9 @@ services:
       # Kết nối trực tiếp tới container database nội bộ qua cổng 1433
       - SPRING_DATASOURCE_URL=jdbc:sqlserver://${DB_HOST:-database}:1433;databaseName=ROMS_DB;encrypt=true;trustServerCertificate=true;sendStringParametersAsUnicode=true;
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME:-sa}
-      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:-RomsPass123@2026}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:?set DB_PASSWORD in .env}
       - APP_FRONTEND_URL=${FRONTEND_URL:-http://roms-restaurant.duckdns.org}
-      - JWT_SECRET=${JWT_SECRET:-404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_API_MODEL=${GEMINI_API_MODEL:-gemini-flash-lite-latest}
     depends_on:
