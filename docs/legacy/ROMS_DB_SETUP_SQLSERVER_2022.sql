@@ -16,20 +16,20 @@ GO
 IF EXISTS (SELECT name FROM sys.server_principals WHERE name = 'sa')
 BEGIN
     ALTER LOGIN [sa] WITH 
-        PASSWORD = N'RomsPass123@2026', 
+        PASSWORD = N'<DB_PASSWORD>', 
         CHECK_POLICY = OFF, 
         CHECK_EXPIRATION = OFF;
     ALTER LOGIN [sa] ENABLE;
-    PRINT N'>> [BẢO MẬT] Đã cập nhật mật khẩu và kích hoạt tài khoản SA thành công: sa / RomsPass123@2026';
+    PRINT N'>> [BẢO MẬT] Đã cập nhật mật khẩu và kích hoạt tài khoản SA thành công: sa / <DB_PASSWORD>';
 END
 ELSE
 BEGIN
     CREATE LOGIN [sa] WITH 
-        PASSWORD = N'RomsPass123@2026', 
+        PASSWORD = N'<DB_PASSWORD>', 
         CHECK_POLICY = OFF, 
         CHECK_EXPIRATION = OFF;
     ALTER SERVER ROLE [sysadmin] ADD MEMBER [sa];
-    PRINT N'>> [BẢO MẬT] Đã tạo mới tài khoản SA và cấp quyền sysadmin: sa / RomsPass123@2026';
+    PRINT N'>> [BẢO MẬT] Đã tạo mới tài khoản SA và cấp quyền sysadmin: sa / <DB_PASSWORD>';
 END
 GO
 
@@ -424,7 +424,7 @@ GO
 -- ====================================================================================================
 PRINT '=============================================================================================';
 PRINT '  >> KHỞI TẠO THÀNH CÔNG HỆ THỐNG CƠ SỞ DỮ LIỆU ROMS_DB TRÊN SQL SERVER 2022!';
-PRINT '  >> Đã cấu hình tài khoản SA: sa / RomsPass123@2026';
+PRINT '  >> Đã cấu hình tài khoản SA: sa / <DB_PASSWORD>';
 PRINT '  >> Đã hỗ trợ 100% NVARCHAR Unicode cho toàn bộ các trường tiếng Việt có dấu.';
 PRINT '  >> Đã tạo Composite Index: IX_dining_sessions_table_id_status (table_id, status).';
 PRINT '=============================================================================================';

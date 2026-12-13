@@ -16,6 +16,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     res.status(400).json({ error: 'Invalid JSON body' });
     return;
   }
+  // Lab 07 F4: other body-parser errors (too large, bad charset...) are the client's fault.
+  // Keep their 4xx status but send our own generic message, never the library's.
+  const status = (err as { status?: unknown } | null)?.status;
+  if ((err as { expose?: unknown } | null)?.expose === true && typeof status === 'number' && status >= 400 && status < 500) {
+    res.status(status).json({ error: status === 413 ? 'Request body too large' : 'Invalid request body' });
+    return;
+  }
 
   console.error(err);
   res.status(500).json({ error: 'Internal server error' });

@@ -1,0 +1,64 @@
+/*
+ * ROMS mini design system (Lab 06). Use ONLY these tokens for colours, type sizes and spacing.
+ *
+ * This is a Tailwind v4 theme: every token becomes a utility class, e.g.
+ *   --color-primary -> bg-primary / text-primary / border-primary
+ *   --text-h1       -> text-h1
+ *   --spacing-md    -> p-md / gap-md / mt-md
+ * Tailwind's default palette and type scale are switched off (`initial`), so a class like
+ * `bg-red-500` or `text-2xl` simply does not exist. Plain CSS uses the same tokens as
+ * variables, e.g. `color: var(--color-neutral-700)`.
+ *
+ * Contrast (WCAG AA, 4.5:1 for body text) was checked for each text/background pair noted below.
+ */
+@theme static {
+  --color-*: initial;
+  --text-*: initial;
+
+  /* Brand: 1 primary, 1 accent */
+  --color-primary: #c2410c; /* white text on it: 5.2:1 */
+  --color-primary-strong: #9a3412; /* hover / pressed; white text: 7.3:1 */
+  --color-primary-soft: #fff1e8; /* tinted background behind primary text: 4.7:1 */
+  --color-accent: #0f766e; /* links, "in cart" badge; on white 5.5:1, on accent-soft 4.8:1 */
+  --color-accent-soft: #e6f4f2;
+
+  /* Neutral greys */
+  --color-white: #ffffff;
+  --color-neutral-50: #f6f7f9; /* page background */
+  --color-neutral-100: #eef0f3;
+  --color-neutral-200: #dde1e6; /* borders */
+  --color-neutral-500: #5b6472; /* secondary text; on white 6.0:1, on neutral-50 5.6:1 */
+  --color-neutral-700: #374151;
+  --color-neutral-900: #1b1f24; /* body text */
+
+  /* Feedback */
+  --color-danger: #b42318; /* on white 6.5:1 */
+  --color-danger-soft: #fde8e8;
+  --color-success: #067647; /* on white 5.7:1 */
+  --color-success-soft: #e7f6ee;
+
+  /* Type: 2 heading sizes + 1 body size (+ small for captions) */
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2rem;
+  --text-h1--font-weight: 700;
+  --text-h2: 1.125rem;
+  --text-h2--line-height: 1.5rem;
+  --text-h2--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+
+  /* Spacing scale (4 px steps) */
+  --spacing-xs: 0.25rem; /* 4 px */
+  --spacing-sm: 0.5rem; /* 8 px */
+  --spacing-md: 0.75rem; /* 12 px */
+  --spacing-lg: 1rem; /* 16 px */
+  --spacing-xl: 1.5rem; /* 24 px */
+  --spacing-2xl: 2rem; /* 32 px */
+  --spacing-3xl: 3rem; /* 48 px, scroll offset under the sticky category bar */
+  --spacing-touch: 2.75rem; /* 44 px, minimum touch target */
+
+  --radius-md: 0.5rem;
+  --radius-full: 9999px;
+}

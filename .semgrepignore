@@ -1,0 +1,15 @@
+# Lab 07: what Semgrep (local and CI) skips.
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+# Old Spring Boot + React app: read-only reference, never built or deployed.
+# Its findings (incl. committed secrets) are tracked in docs/security-report.md (F1)
+# and were scanned separately with --include 'legacy/**'.
+legacy/
+docs/legacy/
+# Static design prototypes (Lab 06), not served by the app
+docs/design/

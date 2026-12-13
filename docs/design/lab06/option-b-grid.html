@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option B – photo cards grid + category tabs + cart drawer</title>
+<style>
+:root{--p:#c2410c;--a:#0f766e;--bg:#fff;--b:#dde1e6;--t:#1b1f24;--m:#5b6472}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.top{position:sticky;top:0;background:var(--p);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:1.25rem}.cartbtn{background:#fff;color:var(--p);border:0;border-radius:99px;padding:8px 14px;font-weight:700}
+.tabs{display:flex;border-bottom:1px solid var(--b);overflow-x:auto}.tabs button{flex:1;background:none;border:0;padding:14px;font-size:1rem;color:var(--m)}
+.tabs button[aria-selected=true]{color:var(--p);border-bottom:3px solid var(--p);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:16px;max-width:1080px;margin:0 auto}
+.card{border:1px solid var(--b);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.img{aspect-ratio:4/3;background:linear-gradient(135deg,#fff1e8,#e6f4f2);display:grid;place-items:center;font-size:2.5rem}
+.card .body{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}.card h3{margin:0;font-size:1rem}.card p{margin:0;color:var(--m);font-size:.8rem}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto}.price{font-weight:700;color:var(--p)}
+.add{width:40px;height:40px;border-radius:99px;border:0;background:var(--p);color:#fff;font-size:1.4rem}.add:disabled{background:var(--b)}
+.drawer{position:fixed;right:16px;bottom:16px;width:min(320px,calc(100% - 32px));background:#fff;border:1px solid var(--b);border-radius:12px;box-shadow:0 8px 24px #0002;padding:16px}
+.drawer h2{margin:0 0 8px;font-size:1.1rem}.line{display:flex;justify-content:space-between;padding:4px 0}.send{width:100%;margin-top:12px;min-height:44px;border:0;border-radius:8px;background:var(--a);color:#fff;font-weight:700;font-size:1rem}
+</style></head><body>
+<div class="top"><h1>🍜 Bàn <span id="t"></span></h1><button class="cartbtn">Giỏ · 4</button></div>
+<div class="tabs" role="tablist" id="tabs"></div><div class="grid" id="grid"></div>
+<div class="drawer" id="drawer"></div>
+<script src="mock-data.js"></script>
+<script>
+const M=window.MOCK;document.getElementById('t').textContent=M.table;
+document.getElementById('tabs').innerHTML=M.categories.map((c,i)=>`<button role="tab" aria-selected="${i===0}">${c.name}</button>`).join('');
+const emoji=['🍜','🥢','🍚','🥗','🥟','🧊','☕'];let k=0;
+document.getElementById('grid').innerHTML=M.categories.flatMap(c=>c.items).map(i=>`<div class="card"><div class="img" role="img" aria-label="${i.name}">${emoji[k++%7]}</div><div class="body"><h3>${i.name}</h3>${i.description?`<p>${i.description}</p>`:''}<div class="foot"><span class="price">${fmt(i.price)}</span><button class="add" aria-label="Thêm ${i.name}" ${i.soldOut?'disabled':''}>+</button></div></div></div>`).join('');
+const total=M.cart.reduce((s,l)=>s+l.price*l.quantity,0);
+document.getElementById('drawer').innerHTML=`<h2>Giỏ hàng</h2>${M.cart.map(l=>`<div class="line"><span>${l.name} × ${l.quantity}</span><span>${fmt(l.price*l.quantity)}</span></div>`).join('')}<div class="line"><strong>Tổng</strong><strong>${fmt(total)}</strong></div><button class="send">Gửi order</button>`;
+</script></body></html>

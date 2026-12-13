@@ -1,6 +1,6 @@
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import { HttpError } from '../lib/http-error';
-import { placeOrderSchema, tableNumberParamSchema } from '../schemas/order';
+import { placeOrderSchema, tableNumberParamSchema, tableStatusFilterSchema } from '../schemas/order';
 import * as orderService from '../services/order-service';
 import * as tableService from '../services/table-service';
 
@@ -17,6 +17,18 @@ function parseTableNumber(raw: string): number {
 }
 
 export const tablesRouter = Router();
+
+// Cashier screen (US-05): `?status=OCCUPIED`; empty or missing status = all tables.
+tablesRouter.get(
+  '/',
+  asyncHandler(async (req, res) => {
+    const parsed = tableStatusFilterSchema.safeParse(
+      typeof req.query.status === 'string' ? req.query.status : undefined,
+    );
+    if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
+    res.json(await tableService.listTables(parsed.data));
+  }),
+);
 
 tablesRouter.get(
   '/:number',

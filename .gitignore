@@ -13,6 +13,13 @@ target/
 # Local databases
 *.db
 *.db-journal
+server/prisma/test.db*
+server/prisma/e2e.db*
+
+# Test output
+test-results/
+playwright-report/
+.playwright-mcp/
 
 # IDE and OS files
 .idea/
@@ -29,3 +36,7 @@ Thumbs.db
 
 # Local scratch scripts
 scratch/
+
+# Lab 07 scan output (findings go in docs/security-report.md, not the raw files)
+semgrep*.txt
+npm-audit*.json

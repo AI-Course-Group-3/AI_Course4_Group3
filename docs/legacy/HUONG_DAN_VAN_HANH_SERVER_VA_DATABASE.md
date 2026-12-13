@@ -12,13 +12,13 @@
 | **Địa chỉ IP VPS** | `222.255.184.250` | Máy chủ đám mây Linux Ubuntu |
 | **Tên miền công khai** | `http://roms-restaurant.duckdns.org` | Tên miền trỏ về IP VPS |
 | **Tài khoản SSH** | `root` | Quyền quản trị cao nhất |
-| **Mật khẩu SSH** | `Romsswp391!@` | Dùng khi đăng nhập SSH Terminal |
+| **Mật khẩu SSH** | `<VPS_PASSWORD>` | Dùng khi đăng nhập SSH Terminal |
 | **Thư mục dự án trên VPS** | `~/Restaurant-Ordering-Management-System-ROMS-` | Đường dẫn chứa mã nguồn và docker-compose |
 | **Cơ sở dữ liệu (DBMS)** | Microsoft SQL Server 2022 Developer | Chạy trong Docker Container `roms-database` |
 | **Cổng CSDL (DB Port)** | `1433` | Chỉ mở nội bộ `127.0.0.1` (Đã đóng ra Internet công khai để bảo mật) |
 | **Tên CSDL (Database)** | `ROMS_DB` | Chứa toàn bộ bảng, khóa ngoại, dữ liệu seed |
 | **Tài khoản SA Database** | `sa` | Quản trị viên CSDL SQL Server |
-| **Mật khẩu SA Database** | `RomsPass123@2026` | Mật khẩu kết nối JDBC và SSMS |
+| **Mật khẩu SA Database** | `<DB_PASSWORD>` | Mật khẩu kết nối JDBC và SSMS |
 | **Múi giờ máy chủ (Timezone)** | `Asia/Ho_Chi_Minh` (GMT+7) | Đồng bộ cho cả Docker, JVM và Database |
 
 ---
@@ -33,7 +33,7 @@ ssh root@222.255.184.250
 ```
 
 * Khi hệ thống yêu cầu mật khẩu (`root@222.255.184.250's password:`):
-* Nhập (hoặc chuột phải dán): **`Romsswp391!@`** rồi nhấn **Enter**.
+* Nhập (hoặc chuột phải dán): **`<VPS_PASSWORD>`** rồi nhấn **Enter**.
 *(Lưu ý: Màn hình Linux bảo mật sẽ không hiển thị ký tự hay dấu chấm tròn, bạn chỉ cần dán đúng rồi nhấn Enter).*
 
 ### 2.2. Di chuyển vào thư mục dự án
@@ -148,14 +148,14 @@ docker exec -it roms-backend date
    ```bash
    ssh -L 1433:localhost:1433 root@222.255.184.250
    ```
-   *(Nhập mật khẩu `Romsswp391!@` và giữ cửa sổ terminal này chạy trong lúc làm việc).*
+   *(Nhập mật khẩu `<VPS_PASSWORD>` và giữ cửa sổ terminal này chạy trong lúc làm việc).*
 
 2. **Bước 2: Mở phần mềm Microsoft SQL Server Management Studio (SSMS)**:
    - **Server type:** `Database Engine`
    - **Server name:** `localhost,1433` *(hoặc `127.0.0.1,1433`)*
    - **Authentication:** `SQL Server Authentication`
    - **Login:** `sa`
-   - **Password:** `RomsPass123@2026`
+   - **Password:** `<DB_PASSWORD>`
    - Bấm vào nút **Options >>**:
      - Tích chọn ô: **`Trust server certificate`** *(Bắt buộc để tránh lỗi chứng chỉ SSL)*
      - Tab *Connection Properties* $\rightarrow$ Connect to database: chọn `ROMS_DB`.
@@ -167,7 +167,7 @@ docker exec -it roms-backend date
 Khi SSH Tunnel đang mở (`ssh -L 1433:localhost:1433 root@222.255.184.250`):
 
 ```powershell
-sqlcmd.exe -S localhost,1433 -U sa -P "RomsPass123@2026" -d ROMS_DB -C -l 30 -Q "SELECT TOP 10 id, table_number, name, status FROM restaurant_tables;"
+sqlcmd.exe -S localhost,1433 -U sa -P "<DB_PASSWORD>" -d ROMS_DB -C -l 30 -Q "SELECT TOP 10 id, table_number, name, status FROM restaurant_tables;"
 ```
 
 ---
@@ -177,12 +177,12 @@ Khi đang SSH trong máy chủ VPS, bạn có thể tương tác trực tiếp v
 
 #### A. Chạy truy vấn 1 câu lệnh nhanh:
 ```bash
-docker exec -it roms-database /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "RomsPass123@2026" -C -d ROMS_DB -Q "SELECT TOP 10 id, table_number, name, status FROM restaurant_tables;"
+docker exec -it roms-database /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<DB_PASSWORD>" -C -d ROMS_DB -Q "SELECT TOP 10 id, table_number, name, status FROM restaurant_tables;"
 ```
 
 #### B. Mở giao diện dòng lệnh SQL tương tác liên tục (Interactive CLI):
 ```bash
-docker exec -it roms-database /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "RomsPass123@2026" -C -d ROMS_DB
+docker exec -it roms-database /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<DB_PASSWORD>" -C -d ROMS_DB
 ```
 Khi màn hình hiện `1>`, bạn có thể gõ các câu lệnh SQL tự do. Để thực thi câu lệnh, gõ `GO` rồi Enter:
 ```sql
@@ -246,7 +246,7 @@ WHERE staff_code = 'CSH-001';
 Khi đang SSH trên VPS, chạy lệnh:
 ```bash
 # 1. Ra lệnh cho SQL Server sao lưu database vào file .bak
-docker exec -it roms-database /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "RomsPass123@2026" -C -Q "BACKUP DATABASE [ROMS_DB] TO DISK = '/var/opt/mssql/backup_roms_$(date +%Y%m%d).bak' WITH FORMAT, INIT, NAME = 'Full Backup of ROMS_DB';"
+docker exec -it roms-database /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "<DB_PASSWORD>" -C -Q "BACKUP DATABASE [ROMS_DB] TO DISK = '/var/opt/mssql/backup_roms_$(date +%Y%m%d).bak' WITH FORMAT, INIT, NAME = 'Full Backup of ROMS_DB';"
 
 # 2. Copy file sao lưu từ trong container ra thư mục ngoài VPS
 docker cp roms-database:/var/opt/mssql/backup_roms_$(date +%Y%m%d).bak ~/backup_roms_$(date +%Y%m%d).bak

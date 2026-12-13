@@ -57,7 +57,7 @@ public class AuthServiceImpl implements AuthService {
     private final Map<String, Long> staffLastHeartbeatMap = new ConcurrentHashMap<>();
     private final long serverStartupTime = System.currentTimeMillis();
 
-    @Value("${app.security.master-recovery-key:ROMS-RECOVERY-2026}")
+    @Value("${app.security.master-recovery-key}")
     private String masterRecoveryKey = "ROMS-RECOVERY-2026";
 
     // Lưu trữ OTP tạm thời trong bộ nhớ thread-safe với thời hạn 5 phút

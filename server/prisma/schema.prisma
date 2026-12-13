@@ -34,6 +34,7 @@ model DiningTable {
   number Int     @unique
   status String  @default("FREE") // FREE | OCCUPIED
   orders Order[]
+  bills  Bill[]
 }
 
 model Order {
@@ -43,6 +44,8 @@ model Order {
   status    String      @default("OPEN") // OPEN | CLOSED (closed by the cashier in US-05)
   createdAt DateTime    @default(now())
   items     OrderItem[]
+  billId    Int? // set when the bill that paid this batch is PAID (US-05)
+  bill      Bill?       @relation(fields: [billId], references: [id])
 }
 
 model OrderItem {
@@ -56,4 +59,18 @@ model OrderItem {
   status     String   @default("PENDING") // PENDING | COOKING | READY | SERVED
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+// US-05: one bill per visit of a table. Total is integer VND, recomputed from the
+// table's OPEN batches while the bill is OPEN and frozen when it is PAID.
+model Bill {
+  id            Int         @id @default(autoincrement())
+  tableId       Int
+  table         DiningTable @relation(fields: [tableId], references: [id])
+  total         Int // VND
+  paymentMethod String? // CASH | CARD, set when PAID
+  status        String      @default("OPEN") // OPEN | PAID
+  createdAt     DateTime    @default(now())
+  paidAt        DateTime?
+  orders        Order[]
 }
