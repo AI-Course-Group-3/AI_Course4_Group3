@@ -1,0 +1,51 @@
+name: Deploy ROMS final
+
+# Manual only (Actions tab → "Deploy ROMS final" → Run workflow). Same steps the team ran by hand on the old VPS:
+# ssh in, git pull, docker compose up -d --build. Nothing is deployed on push.
+# Needs repository secrets (Settings → Secrets and variables → Actions), never values in this file:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (private key of a deploy user, not root),
+#   DEPLOY_KNOWN_HOSTS (output of `ssh-keyscan <host>`), DEPLOY_PATH (repo folder on the server).
+# See final/docs/DEPLOY.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+      - name: Pull main and rebuild the container
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            "set -e; cd '$DEPLOY_PATH' && git pull --ff-only origin main && cd final && docker compose up -d --build && docker compose ps"
+      - name: Wait for /actuator/health
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          for i in $(seq 1 20); do
+            if ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "docker inspect -f '{{.State.Health.Status}}' roms-final" | grep -q healthy; then
+              echo "ROMS is healthy"; exit 0
+            fi
+            sleep 10
+          done
+          echo "ROMS did not become healthy in time"; exit 1

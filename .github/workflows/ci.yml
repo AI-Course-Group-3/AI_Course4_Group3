@@ -43,6 +43,28 @@ jobs:
             playwright-report/
             test-results/
 
+  # ROMS final (final/): the legacy app ported to the course stack. Own workspace, own lint config and test DB.
+  final:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: final
+    env:
+      DATABASE_URL: file:./ci.db
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: final/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate --schema server/prisma/schema.prisma
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
   # Lab 07: SAST. Not a required check yet; make it required in branch protection once clean.
   security:
     runs-on: ubuntu-latest
