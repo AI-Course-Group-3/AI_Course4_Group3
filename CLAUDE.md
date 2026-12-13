@@ -47,6 +47,7 @@ npx playwright install chromium   # first time only, downloads the E2E browser
 - `docs/security-report.md` – Lab 07 scan triage, fixes and known risks; `.semgrepignore` – paths Semgrep skips
 - `docs/` – PRD, problem statement; `docs/design/` – old diagrams, `docs/design/lab06/` Lab 06 design options; `docs/legacy/` – old docs
 - `legacy/` – old implementation, read-only reference
+- `final/` – ROMS final: the whole legacy app ported to Node/Express/Prisma, its own npm workspace root, `final/CLAUDE.md`, ESLint config and CI job `final`; this is what gets deployed (`final/docs/DEPLOY.md`, workflow `.github/workflows/deploy.yml`, manual only). Lab work stays in `client/` and `server/`.
 
 ## Conventions
 - TypeScript strict mode; no `any` unless a comment explains why.

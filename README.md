@@ -4,6 +4,12 @@
 
 **Phạm vi hiện tại (M1 – Lab 02):** khung dự án + CRUD đầy đủ cho **MenuItem** (US-01). Các story còn lại sẽ làm ở các lab sau. Bản cài đặt cũ (Spring Boot + React JS) nằm trong [`legacy/`](legacy/), chỉ để tham khảo.
 
+## Bản final (deploy)
+
+Thư mục [`final/`](final/README.md) là toàn bộ ứng dụng ROMS cũ chuyển sang Node.js + Express + Prisma, giữ nguyên giao diện và nghiệp vụ.
+Đây là bản dùng để triển khai: hướng dẫn ở [`final/docs/DEPLOY.md`](final/docs/DEPLOY.md), bảng đối chiếu tính năng ở [`final/docs/PORTING.md`](final/docs/PORTING.md).
+Các thư mục `client/` và `server/` bên dưới là phần làm theo từng lab.
+
 ## Nhóm 3 và vai trò
 
 Vai trò sau Lab 06 (luân phiên theo đề Lab 06). Dương Trong nhận vai trò Tech lead; các vai trò còn lại là **đề xuất luân phiên, cả nhóm cần xác nhận**. Vai trò ban đầu nằm trong `docs/problem-statement.md`.
