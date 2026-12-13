@@ -187,12 +187,12 @@ const initStompClient = () => {
               const body = JSON.parse(message.body);
               dispatchToSubscribers(body, `WS:${topic}`);
             } catch (jsonErr) {
-              console.warn(`[WebSocket STOMP] Lỗi parse JSON từ topic ${topic}:`, jsonErr);
+              console.warn('[WebSocket STOMP] Lỗi parse JSON từ topic %s:', topic, jsonErr);
             }
           });
           coreStompSubscriptions.set(topic, sub);
         } catch (subErr) {
-          console.warn(`[WebSocket STOMP] Lỗi subscribe ${topic}:`, subErr);
+          console.warn('[WebSocket STOMP] Lỗi subscribe %s:', topic, subErr);
         }
       });
 
@@ -249,12 +249,12 @@ const subscribeStompDiningTopic = (tableId) => {
         const body = JSON.parse(message.body);
         dispatchToSubscribers(body, `WS:${topic}`);
       } catch (err) {
-        console.warn(`[WebSocket STOMP] Lỗi parse ${topic}:`, err);
+        console.warn('[WebSocket STOMP] Lỗi parse %s:', topic, err);
       }
     });
     activeStompSubscriptions.set(topic, sub);
   } catch (err) {
-    console.warn(`[WebSocket STOMP] Lỗi subscribe ${topic}:`, err);
+    console.warn('[WebSocket STOMP] Lỗi subscribe %s:', topic, err);
   }
 };
 

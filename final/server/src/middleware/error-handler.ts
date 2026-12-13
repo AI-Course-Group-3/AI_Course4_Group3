@@ -20,7 +20,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     status = 400;
     message = 'Dung lượng hình ảnh không được vượt quá 5MB!';
   } else {
-    console.error(`[TraceID: ${traceId}] Lỗi hệ thống nội bộ chưa kiểm soát:`, err);
+    console.error('[TraceID: %s] Lỗi hệ thống nội bộ chưa kiểm soát:', traceId, err);
   }
   if (status >= 400 && status < 500) {
     console.warn(`[TraceID: ${traceId}] ${status}: ${message}`);

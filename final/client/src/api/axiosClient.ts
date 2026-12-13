@@ -33,7 +33,7 @@ axiosClient.interceptors.response.use(
         const traceId = error.response?.headers?.['x-trace-id'] || error.response?.data?.traceId;
         if (traceId) {
             error.traceId = traceId;
-            console.warn(`[ROMS Trace: ${traceId}] Lỗi API ${error.config?.url}:`, error.response?.data?.message || error.message);
+            console.warn('[ROMS Trace: %s] Lỗi API %s:', traceId, error.config?.url, error.response?.data?.message || error.message);
         }
 
         if (error.response && error.response.status === 401) {

@@ -16,7 +16,7 @@ export function publish(destination: string, event: RealtimeEvent): void {
     const full = { ...event, timestamp: event.timestamp ?? Date.now() };
     publishToDestination(destination, full);
   } catch (err) {
-    console.warn(`[WS STOMP] Lỗi khi phát sự kiện tới '${destination}':`, err);
+    console.warn('[WS STOMP] Lỗi khi phát sự kiện tới \'%s\':', destination, err);
   }
 }
 

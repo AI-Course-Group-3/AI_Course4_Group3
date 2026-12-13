@@ -390,7 +390,7 @@ export default function PosCheckoutPage() {
         setBillPreview(null);
       }
     } catch (err) {
-      console.warn(`[Cashier POS] Không thể tải bill preview cho bàn ${tableId}:`, err);
+      console.warn('[Cashier POS] Không thể tải bill preview cho bàn %s:', tableId, err);
       // Giữ nguyên hoặc fallback về dữ liệu currentTable ở tầng activeBill
       setBillPreview(null);
     } finally {
