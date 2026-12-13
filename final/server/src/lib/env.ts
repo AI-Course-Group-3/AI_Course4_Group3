@@ -45,5 +45,17 @@ const envSchema = z.object({
   MAIL_FROM: optionalString,
 });
 
-export const env = envSchema.parse(process.env);
+function loadEnv() {
+  const result = envSchema.safeParse(process.env);
+  if (result.success) return result.data;
+  // Fail loudly with a short, readable message instead of a long zod stack (never print the values).
+  const problems = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
+  console.error(
+    `\n[ROMS] Cấu hình .env chưa đúng, server không khởi động được:\n${problems}\n` +
+      `  -> Trong thư mục final/: copy .env.example .env (Windows) hoặc cp .env.example .env, rồi điền JWT_SECRET (ít nhất 16 ký tự).\n`,
+  );
+  process.exit(1);
+}
+
+export const env = loadEnv();
 export type Env = typeof env;

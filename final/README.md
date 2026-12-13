@@ -21,14 +21,17 @@ Yêu cầu: Node.js ≥ 20.12 (khuyên dùng 22).
 
 ```bash
 cd final
-npm install
-cp .env.example .env
+npm install              # tự chạy prisma generate
+cp .env.example .env     # Windows cmd/PowerShell: copy .env.example .env
 # Mở .env, điền JWT_SECRET (ít nhất 16 ký tự). Tạo nhanh:
 #   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 npm run db:deploy        # tạo server/prisma/dev.db từ migration
 npm run db:seed          # dữ liệu mẫu: 15 món, 12 bàn, 3 khu vực, 4 nhân viên
 npm run dev              # server http://localhost:3000 + client http://localhost:5173
 ```
+
+`npm run dev` tự `prisma generate` và áp migration trước khi chạy server. Nếu `.env` thiếu hoặc sai, server in rõ biến nào sai rồi dừng cả lệnh
+(không còn cảnh client báo `ECONNREFUSED` liên tục). Nếu đổi `PORT` trong `.env`, proxy của Vite tự đi theo.
 
 Mở http://localhost:5173.
 
