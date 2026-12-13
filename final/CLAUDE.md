@@ -14,10 +14,13 @@ npm install
 cp .env.example .env     # then set JWT_SECRET
 npm run db:deploy        # apply migrations
 npm run db:seed          # demo data (PIN 123456)
+npm run db:demo-reset    # wipe orders/bills/reservations, load 30 days of demo history
 npm run dev              # :3000 API + :5173 client
 npm test                 # vitest
 npm run typecheck && npm run lint && npm run build
+docker compose up -d --build   # one container on :3000 (needs .env)
 ```
+- Ops endpoints: /actuator/health|info|metrics, /swagger-ui.html, /v3/api-docs (built from the routers in `server/src/app.ts` API_MOUNTS; register new routers there).
 
 ## Conventions
 - Routes in `server/src/routes/` (Express only there); logic in `server/src/services/`; zod schemas in `server/src/schemas/`.

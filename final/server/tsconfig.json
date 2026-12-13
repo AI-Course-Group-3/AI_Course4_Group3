@@ -10,5 +10,5 @@
     "outDir": "dist",
     "noEmit": true
   },
-  "include": ["src", "tests", "prisma/seed.ts"]
+  "include": ["src", "tests", "prisma/seed.ts", "prisma/demo-history.ts", "prisma/demo-reset.ts"]
 }

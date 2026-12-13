@@ -262,7 +262,9 @@ function menuEngineering(rows: SalesRow[]) {
 const AUDIT_METHOD_LABEL: Record<string, string> = { CASH: 'Tiền mặt tại quầy', BANK_TRANSFER: 'Chuyển khoản VietQR', CARD: 'Thẻ POS' };
 
 function invoiceAudit(bills: BillFull[]) {
-  return bills.slice(0, 50).map((b) => ({
+  // Newest first: the page says "hóa đơn thanh toán gần nhất" (the old service returned the oldest 50).
+  const newest = [...bills].sort((a, b) => (b.paymentTime?.getTime() ?? 0) - (a.paymentTime?.getTime() ?? 0));
+  return newest.slice(0, 50).map((b) => ({
     id: b.id,
     billCode: b.billCode,
     paymentTime: b.paymentTime ? fmtHHmmDDMMYYYY(b.paymentTime) : '--:--',

@@ -1,0 +1,21 @@
+# ROMS final on Docker (port of the old ops/docker-compose.yml). Secrets come from .env, never from this file.
+# Start: docker compose up -d --build   ·   Stop: docker compose down   (or ops/run-docker.bat / ops/stop-docker.bat)
+services:
+  roms:
+    build: .
+    image: roms-final:latest
+    container_name: roms-final
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Ho_Chi_Minh
+      - DATABASE_URL=file:/data/roms.db
+      - UPLOAD_DIR=/data/uploads
+    volumes:
+      - roms-data:/data
+
+volumes:
+  roms-data:

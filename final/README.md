@@ -67,7 +67,33 @@ npm test             # vitest + supertest (dùng DB riêng server/prisma/test.db
 npm run typecheck    # tsc cho server và client
 npm run lint         # ESLint
 npm run db:migrate -- --name <ten>   # thêm migration khi đổi schema
+npm run db:demo-reset                # làm sạch đơn/hóa đơn/đặt bàn, nạp 30 ngày dữ liệu demo cho báo cáo
+npm run db:demo-reset -- 7           # ... hoặc số ngày tùy chọn
 ```
+
+## Công cụ vận hành (giống bản Spring cũ)
+
+| Địa chỉ | Nội dung |
+|---|---|
+| `GET /actuator/health` | Tình trạng hệ thống + số bàn, bàn có khách, phiên đang ăn, món đang nấu (công khai) |
+| `GET /actuator/info` | Tên, phiên bản ứng dụng (công khai) |
+| `GET /actuator/metrics` | Uptime, bộ nhớ (chỉ Quản lý) |
+| `/swagger-ui.html` | Danh sách toàn bộ API kèm vai trò được gọi (sinh tự động từ router) |
+| `GET /v3/api-docs` | Tài liệu OpenAPI 3 dạng JSON |
+
+Khi chạy `npm run dev`, mở các địa chỉ trên ở cổng 3000 (server), ví dụ http://localhost:3000/swagger-ui.html.
+
+## Chạy bằng Docker
+
+```bash
+cp .env.example .env        # điền JWT_SECRET
+docker compose up -d --build   # hoặc bấm đúp ops/run-docker.bat trên Windows
+# Web + API: http://localhost:3000  ·  dừng: docker compose down (hoặc ops/stop-docker.bat)
+```
+
+Một container chạy cả API, WebSocket và giao diện đã build. Lần đầu khởi động sẽ tự `migrate deploy`, nạp seed và 30 ngày dữ liệu demo
+(tắt bằng `SEED_DEMO_HISTORY=false`). Dữ liệu SQLite và ảnh upload nằm trong volume `roms-data`.
+Lưu ý: container chạy `NODE_ENV=production`, nên quên PIN bằng OTP cần cấu hình SMTP thật (hoặc dùng `MASTER_RECOVERY_KEY`).
 
 ## Cấu trúc
 
@@ -76,7 +102,7 @@ final/
 ├─ client/                 React + TS (giao diện bản cũ, chuyển sang TypeScript)
 │  └─ src/{pages,components,api,context,routes,utils}
 ├─ server/
-│  ├─ prisma/              schema.prisma, migrations/, seed.ts
+│  ├─ prisma/              schema.prisma, migrations/, seed.ts, demo-history.ts, demo-reset.ts
 │  ├─ src/
 │  │  ├─ routes/           một router cho mỗi nhóm API (Express chỉ ở đây)
 │  │  ├─ services/         nghiệp vụ + Prisma (không dùng đối tượng Express)
@@ -85,7 +111,9 @@ final/
 │  │  ├─ realtime/         broker STOMP + các sự kiện realtime
 │  │  └─ lib/              env, prisma, thời gian VN, JSON, lỗi
 │  └─ tests/               vitest + supertest
-└─ docs/PORTING.md         những gì khác bản cũ và các chỗ phải đoán
+├─ ops/                    run-docker.bat, stop-docker.bat, docker-entrypoint.sh
+├─ Dockerfile, docker-compose.yml
+└─ docs/PORTING.md         những gì khác bản cũ, các chỗ phải đoán, bảng đối chiếu tính năng
 ```
 
 Xem [docs/PORTING.md](docs/PORTING.md) cho danh sách khác biệt và việc nên làm tiếp.

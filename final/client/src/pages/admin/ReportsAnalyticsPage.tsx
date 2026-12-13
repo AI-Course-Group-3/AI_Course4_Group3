@@ -20,6 +20,30 @@ const formatLocalDateISO = (date = new Date()) => {
   return `${y}-${m}-${d}`;
 };
 
+// The old page and the old API used different field names for the shift cards and the invoice audit
+// (billsCount vs billCount, billCode vs invoiceCode...), so those parts showed blanks and "NaNđ" even in the
+// Spring version. Add the names the page reads, keeping the API fields as they are.
+function withPageFieldNames(data) {
+  if (!data) return data;
+  const shiftBreakdown = (data.shiftBreakdown || []).map((s) => ({
+    ...s,
+    billCount: s.billCount ?? s.billsCount ?? 0,
+    tableCount: s.tableCount ?? s.tablesServed ?? 0,
+    guestCount: s.guestCount ?? s.guestsServed ?? 0,
+    vietQrRevenue: s.vietQrRevenue ?? s.bankRevenue ?? 0,
+    posCardRevenue: s.posCardRevenue ?? s.cardRevenue ?? 0,
+    averageBill: s.averageBill ?? ((s.billsCount ?? 0) > 0 ? Math.round(s.revenue / s.billsCount) : 0),
+  }));
+  const invoiceAudit = (data.invoiceAudit || []).map((inv) => ({
+    ...inv,
+    billId: inv.billId ?? inv.id,
+    invoiceCode: inv.invoiceCode ?? inv.billCode,
+    tableNumber: inv.tableNumber ?? inv.tableName,
+    paymentMethod: inv.paymentMethod === 'BANK_TRANSFER' ? 'VIETQR' : inv.paymentMethod,
+  }));
+  return { ...data, shiftBreakdown, invoiceAudit };
+}
+
 export default function ReportsAnalyticsPage() {
   const restaurantProfile = useRestaurantProfile();
   const { showToast } = useDialog();
@@ -82,7 +106,7 @@ export default function ReportsAnalyticsPage() {
       const response = await reportApi.getReportSummary(timeframe, sDate, eDate);
 
       if (response.data && response.data.success) {
-        setReportData(response.data.data);
+        setReportData(withPageFieldNames(response.data.data));
       } else {
         setErrorMessage(response.data?.message || 'Không thể tải dữ liệu báo cáo');
       }

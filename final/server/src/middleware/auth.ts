@@ -50,15 +50,17 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
 type Role = UserRole | 'CUSTOMER';
 
 /** Like @PreAuthorize("hasAnyRole(...)"): 401 without a valid token, 403 with the wrong role. */
-export const requireRoles =
-  (...roles: Role[]): RequestHandler =>
-  (req, _res, next) => {
-    if (!req.auth) return next(new AppError('Yêu cầu xác thực tài khoản. Vui lòng đăng nhập lại!', 401));
-    if (roles.length > 0 && !roles.includes(req.auth.role)) {
-      return next(new AppError('Bạn không có quyền thực hiện hành động này!', 403));
-    }
-    next();
-  };
+export const requireRoles = (...roles: Role[]): RequestHandler & { roles: Role[] } =>
+  Object.assign<RequestHandler, { roles: Role[] }>(
+    (req, _res, next) => {
+      if (!req.auth) return next(new AppError('Yêu cầu xác thực tài khoản. Vui lòng đăng nhập lại!', 401));
+      if (roles.length > 0 && !roles.includes(req.auth.role)) {
+        return next(new AppError('Bạn không có quyền thực hiện hành động này!', 403));
+      }
+      next();
+    },
+    { roles }, // read by lib/api-docs.ts to list who may call each endpoint
+  );
 
 export const requireAuth = requireRoles();
 
