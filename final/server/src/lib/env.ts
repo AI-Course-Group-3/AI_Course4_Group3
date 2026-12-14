@@ -25,9 +25,6 @@ const envSchema = z.object({
   UPLOAD_DIR: z.string().default('uploads/menu'),
   // Master key a manager can use instead of an OTP to reset their PIN. Optional: disabled when empty.
   MASTER_RECOVERY_KEY: optionalString,
-  // Google Gemini (AI chat). When empty the chatbot answers with the built-in rule-based fallback.
-  GEMINI_API_KEY: optionalString,
-  GEMINI_API_MODEL: z.string().default('gemini-flash-lite-latest'),
   // PayOS (VietQR). When the keys are empty the server generates a local VietQR payload (demo mode).
   PAYOS_CLIENT_ID: optionalString,
   PAYOS_API_KEY: optionalString,

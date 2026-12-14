@@ -2,18 +2,16 @@ import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { handler, ok, parseBody, parseId, parseQuery } from '../lib/http';
 import { requireRoles } from '../middleware/auth';
-import { aiChatSchema } from '../schemas/ai';
 import { optStr } from '../schemas/common';
 import { customerCallServiceSchema, customerPlaceOrderSchema, tableLookupQuerySchema } from '../schemas/customer';
 import { createReservationSchema } from '../schemas/reservation';
-import * as ai from '../services/customer-ai-service';
 import * as dining from '../services/customer-dining-service';
 import * as notifications from '../services/notification-service';
 import * as reservations from '../services/reservation-service';
 import * as tables from '../services/table-service';
 
 // Guest-facing endpoints under /api/customer (CustomerDiningController, CustomerTableController,
-// CustomerReservationController, CustomerAiChatController).
+// CustomerReservationController). The old CustomerAiChatController (guest AI chat) was removed.
 export const customerRouter = Router();
 
 /** The dining token's table, used before any tableId / tableNumber in the request (resolveTable). */
@@ -86,5 +84,3 @@ customerRouter.post(
     ),
   ),
 );
-
-customerRouter.post('/ai/chat', handler(async (req, res) => ok(res, await ai.chatWithCustomer(parseBody(aiChatSchema, req.body)), 'AI phản hồi thành công')));

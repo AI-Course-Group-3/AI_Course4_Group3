@@ -869,21 +869,6 @@ html {
   transition: max-width 0.25s ease;
 }
 
-.customer-ai-floating-btn {
-  position: fixed;
-  right: max(16px, calc(50% - 200px));
-  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.customer-ai-floating-btn:hover {
-  transform: scale(1.08);
-}
-
-.customer-ai-floating-btn:active {
-  transform: scale(0.92);
-}
-
 .customer-modal-overlay {
   position: fixed;
   inset: 0;
@@ -921,10 +906,6 @@ html {
     max-width: 880px !important;
   }
 
-  .customer-ai-floating-btn {
-    right: max(24px, calc(50% - 425px)) !important;
-  }
-
   .customer-modal-overlay {
     align-items: center !important;
     padding: 24px !important;
@@ -950,10 +931,6 @@ html {
 
   .customer-fixed-shell {
     max-width: 960px !important;
-  }
-
-  .customer-ai-floating-btn {
-    right: max(28px, calc(50% - 465px)) !important;
   }
 
   .dish-responsive-grid {

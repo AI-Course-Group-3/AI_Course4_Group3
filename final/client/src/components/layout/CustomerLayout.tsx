@@ -1,4 +1,3 @@
-import CustomerAiChatModal from '../customer/CustomerAiChatModal';
 import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
@@ -24,8 +23,6 @@ export default function CustomerLayout() {
   const [toastVisible, setToastVisible] = useState(false);
   const [toastMessage, setToastMessage] = useState('Đã gửi yêu cầu gọi nhân viên!');
   const [showAssistModal, setShowAssistModal] = useState(false);
-  // State đóng mở Trợ lý AI Chatbox
-  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -166,14 +163,6 @@ export default function CustomerLayout() {
       e.preventDefault();
       showToast('Chờ nhân viên mở bàn! Vui lòng đợi nhân viên mở bàn.');
     }
-  };
-
-  const handleOpenAiChat = () => {
-    if (!isTableOccupied) {
-      showToast('Chờ nhân viên mở bàn! Vui lòng đợi nhân viên mở bàn.');
-      return;
-    }
-    setIsAiModalOpen(true);
   };
 
   // Accessibility: Lắng nghe phím Escape để đóng Modal hỗ trợ
@@ -575,38 +564,6 @@ export default function CustomerLayout() {
         <Icon name="check_circle" size={18} style={{ color: 'var(--secondary-fixed-dim)' }} />
         {toastMessage}
       </div>
-      {/* ============================================================== */}
-      {/* 👉 DÁN ĐOẠN NÀY VÀO ĐÂY (NGAY TRƯỚC THẺ </div> NGOÀI CÙNG)     */}
-      {/* ============================================================== */}
-      {/* --- Nút Nổi AI Trợ Lý Ẩm Thực (Ẩn khi ở trang Welcome, thích ứng với giỏ hàng và safe-area) --- */}
-      {!isWelcome && (
-        <>
-          <button
-            onClick={handleOpenAiChat}
-            aria-label="Mở Trợ lý Ẩm thực AI"
-            className="customer-ai-floating-btn"
-            style={{
-              bottom: (totalCount > 0 && !isCart && isTableOccupied)
-                ? 'calc(146px + env(safe-area-inset-bottom, 0px))'
-                : 'calc(78px + env(safe-area-inset-bottom, 0px))',
-              width: 50, height: 50, borderRadius: '50%',
-              background: 'linear-gradient(135deg, #A04020 0%, #D86030 100%)',
-              color: '#FFFFFF',
-              border: '2px solid rgba(255, 255, 255, 0.8)',
-              boxShadow: '0 4px 16px rgba(160, 64, 32, 0.4)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', zIndex: 45,
-            }}
-          >
-            <span style={{ fontSize: 22 }}>✨</span>
-          </button>
-          {/* --- Modal Trợ Lý Ẩm Thực AI --- */}
-          <CustomerAiChatModal
-            isOpen={isAiModalOpen}
-            onClose={() => setIsAiModalOpen(false)}
-          />
-        </>
-      )}
     </div>
   );
 }
