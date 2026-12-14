@@ -310,7 +310,7 @@ class AuthPinLockTest {
 
         ResetPinRequest req = new ResetPinRequest();
         req.setUsername("MGR-001");
-        req.setOtpOrRecoveryKey("ROMS-RECOVERY-2026");
+        req.setOtpOrRecoveryKey("test-recovery-key");
         req.setNewPinCode("654321");
         req.setConfirmPinCode("654321");
 
