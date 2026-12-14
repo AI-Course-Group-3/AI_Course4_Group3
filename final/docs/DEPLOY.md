@@ -37,7 +37,7 @@ Các biến cần sửa trong `.env` trên máy chủ:
 | `APP_FRONTEND_URL` | địa chỉ công khai, ví dụ `http://<ten-mien-cua-nhom>` (dùng cho link QR ở bàn và trang trả về của PayOS) |
 | `HTTP_PORT` | `80` |
 | `SEED_DEMO_HISTORY` | `true` khi demo/bảo vệ, `false` khi chạy thật |
-| `PAYOS_*`, `GEMINI_*`, `MAIL_*` | khóa **mới** (khóa cũ đã lộ trong `legacy/`, phải thu hồi). Để trống = chế độ demo |
+| `PAYOS_*`, `MAIL_*` | khóa **mới** (khóa cũ đã lộ trong `legacy/`, phải thu hồi). Để trống = chế độ demo |
 | `MASTER_RECOVERY_KEY` | nên đặt nếu chưa cấu hình SMTP: production không in OTP ra log |
 
 ## 2. Khởi chạy

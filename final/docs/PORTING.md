@@ -19,9 +19,9 @@ Mục tiêu: giữ nguyên giao diện và nghiệp vụ của bản cũ, chỉ 
 | # | Thay đổi | Lý do |
 |---|---|---|
 | 1 | MySQL → SQLite (Prisma). Tiền là số nguyên VND thay cho `DECIMAL(12,2)` | Stack môn học; bản cũ cũng chỉ lưu tiền chẵn đồng. PostgreSQL để Session 9 |
-| 2 | Không có token/khóa nào trong code. Mọi khóa (JWT, PayOS, Gemini, SMTP) đọc từ `.env`; có `.env.example` | Bản cũ để lộ khóa thật trong `application.properties` — **cần thu hồi các khóa đó** |
-| 3 | PayOS / Gemini / SMTP có **chế độ demo** khi để trống khóa | Chạy thử được mà không cần tài khoản thật |
-| 4 | Khóa Gemini gửi qua header `x-goog-api-key`, không nằm trên URL | Tránh lộ khóa trong log |
+| 2 | Không có token/khóa nào trong code. Mọi khóa (JWT, PayOS, SMTP) đọc từ `.env`; có `.env.example` | Bản cũ để lộ khóa thật trong `application.properties` (cả khóa Gemini) — **cần thu hồi các khóa đó** |
+| 3 | PayOS / SMTP có **chế độ demo** khi để trống khóa | Chạy thử được mà không cần tài khoản thật |
+| 4 | **Bỏ chatbox AI (Gemini) của khách**: nút ✨, `CustomerAiChatModal`, `POST /api/customer/ai/chat`, biến `GEMINI_*` | Nhóm quyết định không dùng (2026-12-14) |
 | 5 | Request chưa đăng nhập trả **401** (Spring trả 403) | Đúng ngữ nghĩa HTTP; client vẫn xử lý như cũ |
 | 6 | Bỏ việc `GET /api/waiter/menu` tự seed thực đơn khi trống | Đã có `npm run db:seed` |
 | 7 | Sửa 2 lỗi client cũ: `setVoidManagerPin` → `setManagerPin`, `isSubmittingForgot` → `forgotLoading` | Biến không tồn tại, làm vỡ hộp thoại khi bấm |
@@ -62,7 +62,7 @@ Cách kiểm tra: so bằng script, không chỉ đọc lướt.
 
 | Nhóm tính năng | Bản cũ | Bản final | Trạng thái |
 |---|---|---|---|
-| 119 endpoint REST (auth, menu, bàn, khu vực, nhân sự & ca, đặt bàn, thông báo, báo cáo, bếp, phục vụ, thu ngân, PayOS, khách, AI chat, hồ sơ nhà hàng) | `controller/*.java` | `server/src/routes/*.ts` | Đủ (thêm `demo-confirm` cho PayOS demo) |
+| 119 endpoint REST (auth, menu, bàn, khu vực, nhân sự & ca, đặt bàn, thông báo, báo cáo, bếp, phục vụ, thu ngân, PayOS, khách, AI chat, hồ sơ nhà hàng) | `controller/*.java` | `server/src/routes/*.ts` | Đủ (thêm `demo-confirm` cho PayOS demo), trừ AI chat đã bỏ có chủ ý (#4) |
 | Phân quyền theo vai trò từng endpoint | `@PreAuthorize`, `SecurityConfig` | `requireRoles` | Đủ, khớp từng endpoint |
 | Quy tắc nghiệp vụ & thông báo lỗi | `serviceImpl/*.java` | `services/*.ts` | Đủ (chỉ thiếu vài câu kiểm tra `request == null`, zod đã chặn trước) |
 | Ràng buộc DTO | `dto/request/*.java` | `schemas/*.ts` (zod) | Đủ |

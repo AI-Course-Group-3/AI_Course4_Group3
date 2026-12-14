@@ -54,7 +54,6 @@ Giống bản cũ: nhân viên (trừ Quản lý) **chỉ đăng nhập được
 | Tính năng | Khi để trống trong `.env` |
 |---|---|
 | PayOS (`PAYOS_*`) | Server tự tạo mã VietQR chuẩn EMV; thu ngân/quản lý bấm xác nhận qua `POST /api/payment/payos/demo-confirm/:orderCode` |
-| Gemini (`GEMINI_API_KEY`) | Chatbot trả lời bằng bộ luật dựng sẵn (giống fallback của bản cũ) |
 | SMTP (`MAIL_*`) | Mã OTP đặt lại PIN Quản lý được in ra log server |
 
 ## Lệnh
